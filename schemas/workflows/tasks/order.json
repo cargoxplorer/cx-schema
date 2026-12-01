@@ -82,6 +82,10 @@
               "type": "integer",
               "description": "Default division to use when divisionId is omitted from an imported order."
             },
+            "allowEmptyDivision": {
+              "type": "boolean",
+              "description": "An order may have no division: its divisionId comes from the data only (defaultDivisionId and the user's division are not used), and divisionId: null also clears the division of an existing order. For an order spanning several divisions, such as a load with stores of different divisions."
+            },
             "orderMatchByFields": {
               "type": "array",
               "items": { "type": "string" },

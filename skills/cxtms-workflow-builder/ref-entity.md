@@ -209,6 +209,7 @@ Imports order data from an external feed. Supports create and upsert (match-by-f
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `orderMatchByFields` | string[] | null | Fields to match existing orders for upsert. null = always create. |
+| `allowEmptyDivision` | boolean | false | The order may have no division: `divisionId` comes from the data only (no `defaultDivisionId`, no user division), and `divisionId: null` clears the division of an existing order even under `skipValues`. Users with `DivisionAndDivisionless` see such orders, `DivisionOnly` users do not. For an order spanning several divisions, e.g. a load with stores of different divisions. |
 | `contactMatchByFields` | string[] | null | Fields to match existing contacts on order entities. |
 | `contactAddressMatchByFields` | string[] | null | Fields to match existing contact addresses within order entities. |
 | `inventoryItemMatchByFields` | string[] | null | Fields to match existing inventory items on commodities. |
