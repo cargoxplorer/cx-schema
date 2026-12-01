@@ -129,6 +129,8 @@ Field names as used in workflow expressions: `{{ entity.description }}`, `{{ ent
 
 Commodities form a tree via `containerCommodityId`:
 
+The parent ID must not equal the commodity's own ID. Create and dynamic-update paths reject self-containment because it creates a recursive container hierarchy.
+
 ```
 Container Commodity (parent)
   ├── Child Commodity 1

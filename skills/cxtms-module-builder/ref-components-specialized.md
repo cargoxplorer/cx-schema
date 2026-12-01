@@ -337,6 +337,8 @@ Data-driven widget that delegates to sub-components by type.
 
 The mobile renderer supports the shared normal and tracking contracts. In normal mode, `activeTemplate` can override `eventTemplate` for events mapped with `status: active`; both templates receive the event as `item`. Mobile renders horizontal timelines as a scrolling row and does not visually implement `alternateSides` or `showTodayMarker`. Query-backed sources can use static `events` as a failure fallback.
 
+For vertical timelines, `railStyle: stripe` removes the rail column and colors a thin left stripe per row from event status. The built-in body draws its node inline; custom templates receive `item.status` and draw their own node. Horizontal timelines ignore `railStyle`.
+
 MUI Lab Timeline for chronological events or milestone-based tracking progress.
 
 **Modes:**

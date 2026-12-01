@@ -315,6 +315,8 @@ Exports data to file format.
 
 **Computed export columns:** `exportTemplates` is an optional map of output header name → NCalc expression. Expressions are evaluated against each original row before the export record is written. Use null-safe paths for nested/collection data, e.g. `oceanShipments?[0]?.trackingNumber?`. `columnMappings` controls display labels; `exportTemplates` controls values.
 
+Use `query` plus optional `variables` instead of `data` to export the `items` from the first root field of a single GraphQL query. The query runs as the caller with API permissions enforced, is organization-scoped, receives `skip: 0` and `take: 10000`, and times out after five minutes.
+
 ## Import@1
 
 Imports data from file content or URL. Supports `file://` URLs for local files (e.g. from UnzipFile output).

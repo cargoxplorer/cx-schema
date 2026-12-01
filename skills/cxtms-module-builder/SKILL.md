@@ -339,7 +339,12 @@ onClick:
   - workflow:
       workflowId: "<uuid>"
       inputs: { key: "value" }
-      waitForCompletion: true           # Poll async execution; supports onStart/pollInterval/timeout
+      waitForCompletion:                # true is supported; object form is preferred
+        enabled: true
+        pollInterval: 2s
+        timeout: 5m
+        onStart: [...]
+        onProgress: [...]
       onSuccess: [...]
       onError: [...]
   - fileDownload: { url: "...", fileName: "..." }

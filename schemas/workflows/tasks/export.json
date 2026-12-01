@@ -39,6 +39,14 @@
         "data": {
           "description": "Data to export"
         },
+        "query": {
+          "type": "string",
+          "description": "Single GraphQL query whose first root field items are exported under the caller's permissions"
+        },
+        "variables": {
+          "type": "object",
+          "description": "Variables for query; skip and take are set by the task"
+        },
         "format": {
           "type": "string",
           "enum": ["csv", "xlsx", "json"],

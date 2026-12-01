@@ -30,6 +30,12 @@
           "default": "horizontal",
           "description": "Timeline axis direction. Tracking mode renders vertically."
         },
+        "railStyle": {
+          "type": "string",
+          "enum": ["classic", "stripe"],
+          "default": "classic",
+          "description": "Mobile vertical layout: classic uses a rail column; stripe uses a status-colored stripe on each row and no rail column"
+        },
         "view": {
           "type": "string",
           "enum": ["day", "week", "month", "year"],
