@@ -578,3 +578,6 @@ query {
   }
 }
 ```
+# User lookup
+
+`userByEmail(organizationId: Int!, email: String!)` performs an exact, case-insensitive account lookup for add-user forms. It requires `API/OrganizationUser/Create` for the named organization and returns `id`, `userName`, `email`, `firstName`, `lastName`, `phoneNumber`, `isInactive`, and `contactId`. `contactId` is null when the account is not a member of that organization; no other-organization contacts or permissions are exposed.

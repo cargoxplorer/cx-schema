@@ -1,5 +1,24 @@
 # Utilities Tasks Reference
 
+## Analytics/Model@1
+
+Builds an organization-scoped analytics model from one SQL statement. `sql` must be wrapped in `$raw`; use only `{{ source('orders') }}`, `{{ source('order_statuses') }}`, `{{ source('divisions') }}`, `{{ ref('model') }}`, and `{{ var('name') }}` substitutions.
+
+```yaml
+- task: "Analytics/Model@1"
+  name: BuildOrderSummary
+  inputs:
+    model: order_summary
+    materialized: table
+    expose: true
+    sql:
+      $raw: |
+        select order_type, count(*) as order_count
+        from {{ source('orders') }} group by order_type
+```
+
+Kinds are `view` (default), `table`, and `incremental`. Incremental models require `uniqueKey`; `fullRefresh` replaces their prior state. Outputs are `model`, `rowCount`, and `durationMs`. Never pass secrets through `vars`, because compiled SQL is visible in database catalogs.
+
 ## Available Tasks
 
 | Task | Description |

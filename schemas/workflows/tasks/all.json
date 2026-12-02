@@ -5,6 +5,9 @@
   "type": "object",
   "anyOf": [
     {
+      "$ref": "analytics-model.json"
+    },
+    {
       "$ref": "browser-run.json"
     },
     {

@@ -151,6 +151,7 @@ These are virtual fields that filter `orderEntities` by type:
 | `BookingOrder` | 11 | |
 | `Freight` | 12 | |
 | `DeliveryOrder` | 13 | |
+| `ExportOrder` | 14 | Export operation |
 
 ## EntityTypes Enum (for OrderEntity)
 
