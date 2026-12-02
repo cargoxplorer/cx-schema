@@ -58,6 +58,15 @@ npx cxtms create workflow <name> --template <template>
 
 **`entity-trigger`** — set `entityName`, `eventType` (Modified/Created/Deleted), `position` (Before/After), `conditions` on `changes`. Access entity via `{{ entity.* }}`. Before: use `Validation/Validate@1`. After: cascade changes.
 
+**App install trigger** (no dedicated template): scaffold `basic`, then replace its `triggers` with `type: "App"`, `eventType: "Installed"` and remove the sample `orderId` input. The workflow runs at the end of every successful install of the app that owns it: first install, update and forced reinstall. It does not run when the install is skipped or rejected, and another app's install does not run it.
+- Spell `App` and `Installed` exactly; `Installed` is the only event type. `entityName`, `position` and `conditions` do not apply (trigger conditions are not evaluated; put the condition on a step or activity).
+- Keep `isActive: true` (an inactive workflow does not run) and `executionMode: Sync` (a failure of an Async workflow is not reported in the install warnings).
+- Make every step safe to repeat, e.g. create a record only when it is missing.
+- Several install workflows of one app run one at a time, in descending `workflow.priority` (default 50), then by workflow name.
+- A failure does not fail the install and does not stop the remaining install workflows; it is returned as the install warning `Install workflow <name>: <message>`.
+- Variables: `appManifestId`, `appManifestName`, `version` (just installed), `previousVersion` (null on a first install, equal to `version` on a forced reinstall), `isNewInstall` (true on a first install only), `triggerType` = `App`, `eventType` = `Installed`, plus `organizationId`, `workflowId`, `currentUserId`.
+- Needs a backend that supports the trigger. Example: `examples/app-installed-workflow.yaml` in the cx-schema repo.
+
 **`document`** — keep `file`/`fileName`/`fileDisposition` outputs. Update `Document/Render@1`: `engine` (handlebars/jsrender), `recipe` (chrome-pdf/html-to-xlsx), `content` (HTML template), `data` mapping.
 
 **`scheduled`** — set `cron`, `pageSize`, GraphQL filter, foreach processing body. Add `runAs`, `continueOnError` for unattended execution.
@@ -163,6 +172,8 @@ triggers:
     entityName: "Order"
     eventType: Added | Modified | Deleted
     position: Before | After
+  - type: App                               # after the owning app is installed or updated
+    eventType: Installed
 
 schedules:
   - cron: "0 8 * * 1-5"
@@ -480,6 +491,6 @@ npx cxtms workflow log <executionId> --json --console
 4. **Do not change `workflowId` or `filePath`** — set correctly by CLI scaffold
 5. **Standard workflows** require `activities` with at least one step per activity
 6. **Flow workflows** require `entity`, `states`, `transitions` (no `activities`)
-7. **Entity triggers** require `entityName` and `eventType`
+7. **Entity triggers** require `entityName` and `eventType`; **App triggers** require `eventType: Installed` and take no `entityName`, `position` or `conditions`
 8. **Always use null-safe `?`** on variable paths — `Activity?.Step?.output?` — unless referencing guaranteed system variables (see Variable References section)
 9. **Always validate** the final YAML: `npx cxtms <file.yaml>`

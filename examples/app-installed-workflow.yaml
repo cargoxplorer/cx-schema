@@ -1,0 +1,58 @@
+# Runs after the app that owns this workflow is installed or updated.
+# It fires on every successful install (first install, update, forced reinstall),
+# so every step must be safe to repeat.
+
+workflow:
+  workflowId: "ea5ccc31-e848-42c7-8357-5dab44f9c381"
+  name: "App Installed Setup"
+  description: "Setup that runs after the app is installed or updated"
+  version: "1.0"
+  # Sync: a failure is reported as an install warning. The install itself still succeeds.
+  executionMode: Sync
+  logLevel: Information
+  # Required: a workflow that is not active does not run on install.
+  isActive: true
+  enableAudit: true
+  # Install workflows of one app run one at a time, higher priority first, then by name.
+  priority: 90
+  filePath: "examples/app-installed-workflow.yaml"
+  tags:
+    - "setup"
+
+# entityName, position and conditions do not apply to an App trigger.
+triggers:
+  - type: "App"
+    eventType: "Installed"
+
+activities:
+  - name: Main
+    events:
+      onActivityFailed:
+        - task: "Utilities/Log@1"
+          name: LogActivityFailed
+          inputs:
+            message: "Activity Main failed: {{exception.message}}"
+            level: Error
+    steps:
+      - task: "Utilities/Log@1"
+        name: LogInstall
+        inputs:
+          message: "App {{ appManifestName }} ({{ appManifestId }}) installed: version {{ version }}, previous version {{ previousVersion? }}"
+          level: Information
+
+      # Work that belongs to the first install only.
+      - task: "Utilities/Log@1"
+        name: LogFirstInstall
+        conditions:
+          - expression: "[isNewInstall] = true"
+        inputs:
+          message: "First install of {{ appManifestName }} in organization {{ organizationId }}"
+          level: Information
+
+events:
+  onWorkflowFailed:
+    - task: "Utilities/Log@1"
+      name: LogWorkflowFailed
+      inputs:
+        message: "App Installed Setup workflow failed: {{exception.message}}"
+        level: Error

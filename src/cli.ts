@@ -809,7 +809,7 @@ Workflows contain automation definitions:
 - **inputs/outputs**: Parameter definitions
 - **variables**: Internal state
 - **activities**: Ordered steps containing tasks
-- **triggers**: Manual, Entity, or Scheduled triggers
+- **triggers**: Manual, Entity, App (after the app is installed) or Scheduled triggers
 
 ### Common Task Types
 
