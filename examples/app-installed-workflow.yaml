@@ -7,7 +7,7 @@ workflow:
   name: "App Installed Setup"
   description: "Setup that runs after the app is installed or updated"
   version: "1.0"
-  # Sync: a failure is reported as an install warning. The install itself still succeeds.
+  # Sync is required: an App trigger with executionMode Async is refused when the workflow is stored.
   executionMode: Sync
   logLevel: Information
   # Required: a workflow that is not active does not run on install.
@@ -15,7 +15,6 @@ workflow:
   enableAudit: true
   # Install workflows of one app run one at a time, higher priority first, then by name.
   priority: 90
-  filePath: "examples/app-installed-workflow.yaml"
   tags:
     - "setup"
 
@@ -26,13 +25,15 @@ triggers:
 
 activities:
   - name: Main
+    # Events are a list of type + steps. The backend does not load the map form.
     events:
-      onActivityFailed:
-        - task: "Utilities/Log@1"
-          name: LogActivityFailed
-          inputs:
-            message: "Activity Main failed: {{exception.message}}"
-            level: Error
+      - type: "onActivityFailed"
+        steps:
+          - task: "Utilities/Log@1"
+            name: LogActivityFailed
+            inputs:
+              message: "Activity Main failed: {{exception.message}}"
+              level: Error
     steps:
       - task: "Utilities/Log@1"
         name: LogInstall
@@ -40,7 +41,10 @@ activities:
           message: "App {{ appManifestName }} ({{ appManifestId }}) installed: version {{ version }}, previous version {{ previousVersion? }}"
           level: Information
 
-      # Work that belongs to the first install only.
+      # isNewInstall is true only when the app had no manifest in the organization before this install.
+      # Do not gate required setup on it: an organization that already had the app when this workflow
+      # first shipped gets isNewInstall = false on its first run. Check the state instead (create the
+      # record only when it is missing) and keep isNewInstall for work that is optional on updates.
       - task: "Utilities/Log@1"
         name: LogFirstInstall
         conditions:
@@ -50,9 +54,10 @@ activities:
           level: Information
 
 events:
-  onWorkflowFailed:
-    - task: "Utilities/Log@1"
-      name: LogWorkflowFailed
-      inputs:
-        message: "App Installed Setup workflow failed: {{exception.message}}"
-        level: Error
+  - type: "onWorkflowFailed"
+    steps:
+      - task: "Utilities/Log@1"
+        name: LogWorkflowFailed
+        inputs:
+          message: "App Installed Setup workflow failed: {{exception.message}}"
+          level: Error

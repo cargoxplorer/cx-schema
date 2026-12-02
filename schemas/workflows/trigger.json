@@ -102,7 +102,8 @@
           },
           "entityName": false,
           "position": false,
-          "conditions": false
+          "conditions": false,
+          "additionalProperties": false
         }
       },
       "else": {

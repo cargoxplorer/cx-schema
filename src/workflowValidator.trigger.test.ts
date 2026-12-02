@@ -2,18 +2,19 @@ import { describe, it, expect, afterAll } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import YAML from 'yaml';
 import { WorkflowValidator } from './workflowValidator';
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cx-trigger-'));
 afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-async function validate(triggers: string) {
+async function validate(triggers: string, executionMode: string | null = 'executionMode: "Sync"') {
   const file = path.join(dir, `${Math.random().toString(36).slice(2)}.yaml`);
   fs.writeFileSync(file, `
 workflow:
   name: "Setup / Create Global division"
   workflowId: "6f1c2c1e-1b2a-4d3e-9f00-000000000606"
-  executionMode: "Sync"
+  ${executionMode ?? ''}
   isActive: true
 activities:
   - name: main
@@ -73,6 +74,38 @@ describe('App trigger schema', () => {
     expect(triggerErrors(result, property)).not.toEqual([]);
   });
 
+  it('rejects additionalProperties on an App trigger', async () => {
+    const result = await validate(`
+  - type: "App"
+    eventType: "Installed"
+    additionalProperties:
+      silent: true
+`);
+    expect(triggerErrors(result, 'additionalProperties')).not.toEqual([]);
+  });
+
+  it('rejects executionMode Async on a workflow with an App trigger', async () => {
+    const result = await validate(
+      `
+  - type: "App"
+    eventType: "Installed"
+`,
+      'executionMode: "Async"'
+    );
+    expect(result.errors.filter(e => e.path === 'workflow/executionMode')).not.toEqual([]);
+  });
+
+  it('accepts an App trigger on a workflow without executionMode', async () => {
+    const result = await validate(
+      `
+  - type: "App"
+    eventType: "Installed"
+`,
+      null
+    );
+    expect(result.errors).toEqual([]);
+  });
+
   it('rejects the lower-case type app', async () => {
     const result = await validate(`
   - type: "app"
@@ -82,7 +115,42 @@ describe('App trigger schema', () => {
   });
 });
 
+describe('App trigger example', () => {
+  const examplePath = path.join(__dirname, '..', 'examples', 'app-installed-workflow.yaml');
+  const example = YAML.parse(fs.readFileSync(examplePath, 'utf8'));
+
+  it('validates', async () => {
+    const result = await new WorkflowValidator().validateWorkflow(examplePath);
+    expect(result.errors).toEqual([]);
+  });
+
+  // The backend loads events only as a list of { type, steps } and refuses a filePath outside workflows/.
+  it('writes events as lists and declares no filePath outside workflows/', () => {
+    expect(Array.isArray(example.events)).toBe(true);
+    for (const activity of example.activities) {
+      if (activity.events !== undefined) expect(Array.isArray(activity.events)).toBe(true);
+    }
+    expect(example.workflow.filePath ?? 'workflows/').toMatch(/^workflows\//);
+    expect(example.workflow.executionMode).toBe('Sync');
+    expect(example.workflow.isActive).toBe(true);
+  });
+});
+
 describe('Entity and Manual trigger schema', () => {
+  it('still accepts executionMode Async on a workflow with an Entity trigger', async () => {
+    const result = await validate(
+      `
+  - type: "Entity"
+    entityName: "Order"
+    eventType: "Modified"
+    position: "After"
+`,
+      'executionMode: "Async"'
+    );
+    expect(result.errors).toEqual([]);
+  });
+
+
   it.each(['Added', 'Modified', 'Deleted'])('accepts eventType %s on an Entity trigger', async eventType => {
     const result = await validate(`
   - type: "Entity"

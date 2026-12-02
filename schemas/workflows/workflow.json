@@ -361,6 +361,19 @@
           "workflow": { "properties": { "executionMode": { "const": "Sync" } } }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "triggers": { "contains": { "properties": { "type": { "const": "App" } }, "required": ["type"] } }
+        },
+        "required": ["triggers"]
+      },
+      "then": {
+        "properties": {
+          "workflow": { "properties": { "executionMode": { "const": "Sync" } } }
+        }
+      }
     }
   ],
   "additionalProperties": true

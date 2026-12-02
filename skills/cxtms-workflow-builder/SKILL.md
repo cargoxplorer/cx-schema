@@ -59,11 +59,16 @@ npx cxtms create workflow <name> --template <template>
 **`entity-trigger`** — set `entityName`, `eventType` (Modified/Created/Deleted), `position` (Before/After), `conditions` on `changes`. Access entity via `{{ entity.* }}`. Before: use `Validation/Validate@1`. After: cascade changes.
 
 **App install trigger** (no dedicated template): scaffold `basic`, then replace its `triggers` with `type: "App"`, `eventType: "Installed"` and remove the sample `orderId` input. The workflow runs at the end of every successful install of the app that owns it: first install, update and forced reinstall. It does not run when the install is skipped or rejected, and another app's install does not run it.
-- Spell `App` and `Installed` exactly; `Installed` is the only event type. `entityName`, `position` and `conditions` do not apply (trigger conditions are not evaluated; put the condition on a step or activity).
-- Keep `isActive: true` (an inactive workflow does not run) and `executionMode: Sync` (a failure of an Async workflow is not reported in the install warnings).
+- Rewrite or delete both `events:` blocks of the `basic` scaffold. It writes them as a map (`events: onActivityFailed: [...]`), which `cxtms` accepts but the backend refuses to store ("Expected SequenceStart, got MappingStart"), so the workflow would never be installed. The backend form is a list: `events: [{ type: "onActivityFailed", steps: [...] }]`, and `- type: "onWorkflowFailed"` at workflow level.
+- Keep `filePath` under `workflows/` (or `features/<feature>/workflows/`); the backend does not store a workflow from another folder.
+- Spell `App` and `Installed` exactly; `Installed` is the only event type. The backend refuses to store a workflow with any other spelling or event type on an App trigger (install warning `Workflow <file>: ...`). `entityName`, `position`, `conditions` and `additionalProperties` do not apply (trigger conditions are not evaluated; put the condition on a step or activity).
+- Keep `isActive: true`: a workflow without it is stored inactive and does not run, with no warning.
+- Keep `executionMode: Sync` (or leave it unset). `Async` with an App trigger is rejected by `cxtms` and the backend refuses to store the workflow, because a failure of an Async workflow would not be reported in the install warnings.
 - Make every step safe to repeat, e.g. create a record only when it is missing.
+- Do not gate required setup on `isNewInstall`. It is true only when the app had no manifest in the organization before this install, so in an organization that already has the app when the setup workflow first ships, its first run gets `isNewInstall = false`. Check the state instead (create the record only when it is missing); use `isNewInstall` only for work that is optional on updates.
+- Only the workflows the install has just loaded from the repository run. To retire a setup workflow, delete its file (or ship `isActive: false`); a workflow whose new version the backend refuses does not run from its older stored copy.
 - Several install workflows of one app run one at a time, in descending `workflow.priority` (default 50), then by workflow name.
-- A failure does not fail the install and does not stop the remaining install workflows; it is returned as the install warning `Install workflow <name>: <message>`.
+- A failure does not fail the install and does not stop the remaining install workflows; it is returned as the install warning `Install workflow <name>: <message>`. On auto-update and on organization creation the warnings are not kept, so there the failure is only in the backend log.
 - Variables: `appManifestId`, `appManifestName`, `version` (just installed), `previousVersion` (null on a first install, equal to `version` on a forced reinstall), `isNewInstall` (true on a first install only), `triggerType` = `App`, `eventType` = `Installed`, plus `organizationId`, `workflowId`, `currentUserId`.
 - Needs a backend that supports the trigger. Example: `examples/app-installed-workflow.yaml` in the cx-schema repo.
 
@@ -491,6 +496,6 @@ npx cxtms workflow log <executionId> --json --console
 4. **Do not change `workflowId` or `filePath`** — set correctly by CLI scaffold
 5. **Standard workflows** require `activities` with at least one step per activity
 6. **Flow workflows** require `entity`, `states`, `transitions` (no `activities`)
-7. **Entity triggers** require `entityName` and `eventType`; **App triggers** require `eventType: Installed` and take no `entityName`, `position` or `conditions`
+7. **Entity triggers** require `entityName` and `eventType`; **App triggers** require `eventType: Installed`, take no `entityName`, `position`, `conditions` or `additionalProperties`, and the workflow must not be `executionMode: Async`
 8. **Always use null-safe `?`** on variable paths — `Activity?.Step?.output?` — unless referencing guaranteed system variables (see Variable References section)
 9. **Always validate** the final YAML: `npx cxtms <file.yaml>`
