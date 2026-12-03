@@ -10798,7 +10798,6 @@ enum Units {
 enum VisibleTransactions {
   AllTransactions
   DivisionOnly
-  DivisionAndDivisionless
   UserTransactions
 }
 
