@@ -10,8 +10,8 @@
     },
     "type": {
       "type": "string",
-      "enum": ["Manual", "Entity"],
-      "description": "Trigger type"
+      "enum": ["Manual", "Entity", "App"],
+      "description": "Trigger type. Manual: started by a user or an API call. Entity: started by an entity change. App: runs after the app that owns the workflow is installed or updated. The spelling is case-sensitive."
     },
     "displayName": {
       "type": "string",
@@ -23,8 +23,8 @@
     },
     "eventType": {
       "type": "string",
-      "enum": ["Added", "Modified", "Deleted"],
-      "description": "Entity event type (for Entity triggers)"
+      "enum": ["Added", "Modified", "Deleted", "Installed"],
+      "description": "Event type. Entity triggers: Added, Modified or Deleted. App triggers: Installed only, which fires at the end of every successful install of the app (first install, update, forced reinstall)."
     },
     "position": {
       "type": "string",
@@ -84,7 +84,52 @@
       "then": {
         "required": ["entityName", "eventType"]
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "App"
+          }
+        },
+        "required": ["type"]
+      },
+      "then": {
+        "required": ["eventType"],
+        "properties": {
+          "eventType": {
+            "const": "Installed"
+          },
+          "entityName": false,
+          "position": false,
+          "conditions": false,
+          "additionalProperties": false
+        }
+      },
+      "else": {
+        "properties": {
+          "eventType": {
+            "enum": ["Added", "Modified", "Deleted"]
+          }
+        }
+      }
     }
   ],
-  "additionalProperties": true
+  "additionalProperties": true,
+  "x-examples": [
+    {
+      "type": "Entity",
+      "entityName": "Order",
+      "eventType": "Modified",
+      "position": "After"
+    },
+    {
+      "type": "Manual",
+      "name": "ManualTrigger"
+    },
+    {
+      "type": "App",
+      "eventType": "Installed"
+    }
+  ]
 }
