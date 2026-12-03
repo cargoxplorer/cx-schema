@@ -56,7 +56,7 @@ npx cxtms create workflow <name> --template <template>
 
 **Workflow overrides** — active workflows in the same organization with the same case-insensitive `workflow.name` form an override group. Only the highest `workflow.priority` is effective (default 50; lowest workflow ID wins ties). Use a higher priority to replace a base-app workflow without modifying it. The rule covers triggers, schedules, execution by name, MCP surfaces, public API routes, and document workflows; deactivating or deleting the winner restores the next-highest definition.
 
-**`entity-trigger`** — set `entityName`, `eventType` (Modified/Created/Deleted), `position` (Before/After), `conditions` on `changes`. Access entity via `{{ entity.* }}`. Before: use `Validation/Validate@1`. After: cascade changes.
+**`entity-trigger`** — set `entityName`, `eventType` (Added/Modified/Deleted, or StatusReasonChanged on Order/Commodity/Job, After only), `position` (Before/After), `conditions` on `changes`. Access entity via `{{ entity.* }}`. Before: use `Validation/Validate@1`. After: cascade changes.
 
 **App install trigger** (no dedicated template): scaffold `basic`, then replace its `triggers` with `type: "App"`, `eventType: "Installed"` and remove the sample `orderId` input. The workflow runs at the end of every successful install of the app that owns it: first install, update and forced reinstall. It does not run when the install is skipped or rejected, and another app's install does not run it.
 - Rewrite or delete both `events:` blocks of the `basic` scaffold. It writes them as a map (`events: onActivityFailed: [...]`), which `cxtms` accepts but the backend refuses to store ("Expected SequenceStart, got MappingStart"), so the workflow would never be installed. The backend form is a list: `events: [{ type: "onActivityFailed", steps: [...] }]`, and `- type: "onWorkflowFailed"` at workflow level.
@@ -175,7 +175,7 @@ triggers:
     name: ManualTrigger
   - type: Entity
     entityName: "Order"
-    eventType: Added | Modified | Deleted
+    eventType: Added | Modified | Deleted | StatusReasonChanged   # StatusReasonChanged: Order, Commodity, Job; After only
     position: Before | After
   - type: App                               # after the owning app is installed or updated
     eventType: Installed
@@ -198,7 +198,7 @@ events:                                     # Workflow-level event handlers
 
 **Outputs stored as**: `ActivityName.StepName.outputKey` (in both activity and global scope)
 
-**System variables**: `organizationId`, `currentUserId`, `executionId`, `workflowId`, `triggerType`, `eventType`, `position`, `entityName`, `entityId`, `entity`, `data`, `changes`
+**System variables**: `organizationId`, `currentUserId`, `executionId`, `workflowId`, `triggerType`, `eventType`, `position`, `entityName`, `entityId`, `entity`, `data`, `changes`, `statusReasons` (Order/Commodity/Job triggers: on `StatusReasonChanged`, and on `Modified` when the status changed)
 
 **Conditions**: Any step/activity can have `conditions` — all must be true (AND) or step is skipped.
 
@@ -278,7 +278,7 @@ If `fromConfig.key` is provided, the variable resolves to only that keyed value 
 **Engine-level null safety for object inputs**: Task inputs resolved as complex objects (e.g., `headers`, `columnMappings`, configuration objects) are automatically null-safe at the engine level. If an optional object input is omitted from YAML, the engine returns `null` instead of throwing — no `?` suffix needed on the YAML key itself. The `?` operator is still required in template expressions and NCalc paths that reference those objects.
 
 **When `?` is NOT needed** (guaranteed system variables):
-`organizationId`, `currentUserId`, `executionId`, `workflowId`, `triggerType`, `eventType`, `position`, `entityName`, `entityId`, `entity`, `entity.*`, `data`, `changes`, `inputs.*`, `exception.message`, `item` (foreach current), `item.*`, `index`, `iteration`
+`organizationId`, `currentUserId`, `executionId`, `workflowId`, `triggerType`, `eventType`, `position`, `entityName`, `entityId`, `entity`, `entity.*`, `data`, `changes`, `statusReasons`, `inputs.*`, `exception.message`, `item` (foreach current), `item.*`, `index`, `iteration`
 
 **Examples**:
 ```yaml
@@ -496,6 +496,6 @@ npx cxtms workflow log <executionId> --json --console
 4. **Do not change `workflowId` or `filePath`** — set correctly by CLI scaffold
 5. **Standard workflows** require `activities` with at least one step per activity
 6. **Flow workflows** require `entity`, `states`, `transitions` (no `activities`)
-7. **Entity triggers** require `entityName` and `eventType`; **App triggers** require `eventType: Installed`, take no `entityName`, `position`, `conditions` or `additionalProperties`, and the workflow must not be `executionMode: Async`
+7. **Entity triggers** require `entityName` and `eventType`; **App triggers** require `eventType: Installed`, take no `entityName`, `position`, `conditions` or `additionalProperties`, and the workflow must not be `executionMode: Async`. To react to status reasons use `eventType: StatusReasonChanged` (Order, Commodity, Job; `position: After`), not `Modified`: a reason-only change does not modify the order, commodity or job row. Match reasons by `code` in `statusReasons` (see ref-entity.md "Status reasons")
 8. **Always use null-safe `?`** on variable paths — `Activity?.Step?.output?` — unless referencing guaranteed system variables (see Variable References section)
 9. **Always validate** the final YAML: `npx cxtms <file.yaml>`

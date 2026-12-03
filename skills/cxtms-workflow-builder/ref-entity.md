@@ -20,6 +20,7 @@
 - AccountingTransaction/ApplyCredit task
 - Calendar feed tasks (IssueLink, ImportFeed)
 - Ports task (Import)
+- Status reasons (statusReasons on Order/Commodity/Job updates, StatusReasonChanged trigger)
 
 All entity tasks follow the `Namespace/Operation@Version` pattern. Outputs are stored as `ActivityName.StepName.outputKey`.
 
@@ -329,6 +330,67 @@ Bulk imports contact addresses for one `organizationId` + `contactId` from file/
 | `Job/Delete` | Delete job |
 | `Job/Assign` | Assign job to user/driver |
 | `Job/Unassign` | Unassign job |
+
+## Status reasons
+
+Orders, commodities and jobs can carry reasons for their current status (status `Exception`, reasons `SHORT`,
+`DMG`). Field reference: "Status Reasons and Status History" in `cxtms-developer/ref-entity-order.md`.
+
+**Setting reasons** — the `statusReasons` field of `Order/Update@1` (`order`), `Order/Update@2` (`entity`),
+`Commodity/Update@1|@2` and `Job/Update@1`. The list replaces the applied reasons; `[]` removes them. Items are reason
+codes (preferred in workflows), reason ids, or `{ code | statusReasonId, notes }`:
+
+```yaml
+- task: "Order/Update@1"
+  name: SetExceptionWithReasons
+  inputs:
+    orderId: "{{ int entity.orderId }}"
+    order:
+      orderStatusName: "Exception"        # applied first; the reasons are checked against it
+      statusReasons:
+        - code: "SHORT"
+          notes: "2 cartons missing"
+        - "DMG"
+```
+
+- Every reason must belong to the status after the same update and be active when newly added; otherwise the task
+  fails with `Reason 'X' is not a reason of the order's current status` (or `... is inactive`).
+- Changing the status (any path, including Flow transitions) clears the applied reasons. To set a status with reasons
+  from a Flow transition, set the reasons in the target state's `onEnter`; that is a separate save, so history gets
+  two rows.
+
+**Reacting to reasons** — `eventType: StatusReasonChanged` (Order, Commodity, Job; `position: After` only). It fires
+once per save when reasons are added, removed or re-noted without a status change. A save that also changes the status
+fires only `Modified` (with `changes.OrderStatusId`), never `StatusReasonChanged`. Both carry `statusReasons`:
+`[{ statusReasonId, code, text, notes }]`, sorted by the reasons' sort order.
+
+```yaml
+triggers:
+  - type: "Entity"
+    entityName: "Order"
+    eventType: "StatusReasonChanged"
+    conditions:
+      - expression: "any([statusReasons?], [each.code] = 'SHORT') = true"
+    position: "After"
+
+activities:
+  - name: Data
+    steps:
+      - task: "OrderTrackingEvent/Create@1"
+        name: CreateShortageEvent
+        inputs:
+          orderId: "{{ int entity.orderId }}"
+          eventDefinitionName: "Shortage Reported"
+          includeInTracking: true
+          sendEmail: false
+          description: "Shortage reported"
+          location: ""
+          eventDate:
+            expression: "now()"
+```
+
+Job entity triggers: `Modified` (Before/After, with `changes`) for any job update, `Deleted` for the soft delete,
+`StatusReasonChanged` for reason-only changes.
 
 ## Charge
 
