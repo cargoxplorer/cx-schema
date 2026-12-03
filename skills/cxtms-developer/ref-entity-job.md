@@ -35,6 +35,8 @@ Job groups related orders and accounting transactions.
 | `orders` | `[Order]` | Via JobOrder join |
 | `accountingTransactions` | `[AccountingTransaction]` | Via JobAccountingTransaction join |
 | `commodities` | `[Commodity]` | Direct FK |
+| `statusReasons` | `[JobStatusReason]` | Reasons applied to the current status (`statusReasonId`, `notes`, `reason`). Filter: `statusReasons.reason.code:WAIT`. See "Status Reasons and Status History" in ref-entity-order.md |
+| `statusHistory` | `[JobStatusHistory]` | One row per state with copied reasons; jobs without a status have none |
 
 ### GraphQL Child Resolvers
 
@@ -79,3 +81,11 @@ Used by JobStatus, OrderStatus, ContactStatus:
 | `Pending` | 1 |
 | `InProgress` | 2 |
 | `Completed` | 3 |
+
+---
+
+## Job Workflow Triggers
+
+`entityName: "Job"` raises `Modified` (Before and After, with `entity` and `changes`) for any job update,
+`Deleted` for its soft delete (`deleteJob`), and `StatusReasonChanged` (After) when only its status reasons change.
+Job has no `Added` trigger. A `Modified` trigger whose save changed `jobStatusId` also gets `statusReasons`.

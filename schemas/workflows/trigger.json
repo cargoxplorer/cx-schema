@@ -23,8 +23,8 @@
     },
     "eventType": {
       "type": "string",
-      "enum": ["Added", "Modified", "Deleted"],
-      "description": "Entity event type (for Entity triggers)"
+      "enum": ["Added", "Modified", "Deleted", "StatusReasonChanged"],
+      "description": "Entity event type (for Entity triggers). StatusReasonChanged: the status reasons of an Order, Commodity or Job changed without a status change; After only, payload variable statusReasons."
     },
     "position": {
       "type": "string",
@@ -83,6 +83,28 @@
       },
       "then": {
         "required": ["entityName", "eventType"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "StatusReasonChanged"
+          }
+        },
+        "required": ["eventType"]
+      },
+      "then": {
+        "properties": {
+          "entityName": {
+            "enum": ["Order", "Commodity", "Job"],
+            "description": "StatusReasonChanged is raised for Order, Commodity and Job only"
+          },
+          "position": {
+            "const": "After",
+            "description": "StatusReasonChanged runs after the save is committed"
+          }
+        }
       }
     }
   ],
