@@ -151,7 +151,7 @@ For `Order/Create@1`, nested `values.commodities[*].billToContactId` is supporte
   name: UpdateOrder
   inputs:
     orderId: "{{ inputs.orderId }}"
-    entity:
+    order:                 # the handler reads `order` (not `entity`)
       status: "Active"
       notes: "Updated by workflow"
 ```
@@ -306,8 +306,8 @@ Bulk imports contact addresses for one `organizationId` + `contactId` from file/
 Orders, commodities and jobs can carry reasons for their current status (status `Exception`, reasons `SHORT`,
 `DMG`). Field reference: "Status Reasons and Status History" in `cxtms-developer/ref-entity-order.md`.
 
-**Setting reasons** — the `statusReasons` field of `Order/Update@1` (`order`), `Order/Update@2` (`entity`),
-`Commodity/Update@1|@2` and `Job/Update@1`. The list replaces the applied reasons; `[]` removes them. Items are reason
+**Setting reasons** — the `statusReasons` field of the record input of `Order/Update@1|@2` (`order`),
+`Commodity/Update@1|@2` (`commodity`) and `Job/Update@1` (`job`). The list replaces the applied reasons; `[]` removes them. Items are reason
 codes (preferred in workflows), reason ids, or `{ code | statusReasonId, notes }`:
 
 ```yaml
