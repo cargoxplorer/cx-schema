@@ -272,7 +272,7 @@ If `fromConfig.key` is provided, the variable resolves to only that keyed value 
 **Engine-level null safety for object inputs**: Task inputs resolved as complex objects (e.g., `headers`, `columnMappings`, configuration objects) are automatically null-safe at the engine level. If an optional object input is omitted from YAML, the engine returns `null` instead of throwing — no `?` suffix needed on the YAML key itself. The `?` operator is still required in template expressions and NCalc paths that reference those objects.
 
 **When `?` is NOT needed** (guaranteed system variables):
-`organizationId`, `currentUserId`, `executionId`, `workflowId`, `triggerType`, `eventType`, `position`, `entityName`, `entityId`, `entity`, `entity.*`, `data`, `changes`, `statusReasons`, `inputs.*`, `exception.message`, `item` (foreach current), `item.*`, `index`, `iteration`
+`organizationId`, `currentUserId`, `executionId`, `workflowId`, `triggerType`, `eventType`, `position`, `entityName`, `entityId`, `entity`, `entity.*`, `data`, `changes`, `inputs.*`, `exception.message`, `item` (foreach current), `item.*`, `index`, `iteration`
 
 **Examples**:
 ```yaml
@@ -490,6 +490,6 @@ npx cxtms workflow log <executionId> --json --console
 4. **Do not change `workflowId` or `filePath`** — set correctly by CLI scaffold
 5. **Standard workflows** require `activities` with at least one step per activity
 6. **Flow workflows** require `entity`, `states`, `transitions` (no `activities`)
-7. **Entity triggers** require `entityName` and `eventType`. To react to status reasons use `eventType: StatusReasonChanged` (Order, Commodity, Job; `position: After`), not `Modified`: a reason-only change does not modify the order, commodity or job row. Match reasons by `code` in `statusReasons` (see ref-entity.md "Status reasons")
+7. **Entity triggers** require `entityName` and `eventType`. To react to status reasons use `eventType: StatusReasonChanged` (Order, Commodity, Job; `position: After` is required, without it the trigger never runs), not `Modified`: a reason-only change does not modify the order, commodity or job row. Match reasons by `code` in `statusReasons` (see ref-entity.md "Status reasons")
 8. **Always use null-safe `?`** on variable paths — `Activity?.Step?.output?` — unless referencing guaranteed system variables (see Variable References section)
 9. **Always validate** the final YAML: `npx cxtms <file.yaml>`
