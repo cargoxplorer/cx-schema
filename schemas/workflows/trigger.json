@@ -124,6 +124,7 @@
         "required": ["eventType"]
       },
       "then": {
+        "required": ["position"],
         "properties": {
           "entityName": {
             "enum": ["Order", "Commodity", "Job"],
@@ -131,7 +132,7 @@
           },
           "position": {
             "const": "After",
-            "description": "StatusReasonChanged runs after the save is committed"
+            "description": "StatusReasonChanged runs after the save is committed; required, a trigger without a position never runs"
           }
         }
       }
