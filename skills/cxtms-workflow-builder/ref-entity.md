@@ -1,5 +1,7 @@
 # Entity CRUD Tasks Reference
 
+`Order`, `Commodity`, and `Job` support the entity event `StatusReasonChanged` only at `position: After`. It fires once for a reason-only save and exposes `statusReasons` items with `statusReasonId`, `code`, `text`, and `notes`. A simultaneous status change emits `Modified` instead.
+
 ## Contents
 - Entity/Change task (generic entity modification in Before triggers)
 - Order tasks (Create, Update, Delete, Get, Copy, Split, Import, etc.)

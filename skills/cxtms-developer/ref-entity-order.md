@@ -51,9 +51,13 @@ Field names as used in workflow expressions: `{{ entity.orderId }}`, `{{ entity.
 | `createdUser` | `User` | `.firstName`, `.lastName`, `.email` |
 | `updatedUser` | `User` | |
 
+`statusReasons` contains applied reasons (`statusReasonId`, `notes`, and `reason { code text }`). Updates replace the list using IDs, codes, or objects; reasons must belong to the resulting status. `statusHistory` contains immutable status/reason snapshots. A status change clears reasons; a reason-only change adds history without changing `lastOrderStatusModified`.
+
 ## Workflow Trigger Payload Notes
 
 Order entity triggers include scalar status fields (`orderStatusId`, `orderStatusName`) in the lightweight workflow payload. `orderStatusName` is loaded before mapping when needed, so modified-order workflows and Flow auto-transition expressions can rely on it even if the EF event did not preload the `orderStatus` navigation.
+
+Use `eventType: StatusReasonChanged` with `position: After` for reason-only changes. Its payload includes `statusReasons` snapshots and fires once per entity/save.
 
 ## Search Behavior
 

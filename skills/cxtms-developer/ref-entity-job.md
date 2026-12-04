@@ -28,6 +28,8 @@ Job groups related orders and accounting transactions.
 | `employee` | `Contact?` |
 | `jobStatus` | `JobStatus?` |
 
+`statusReasons` contains applied reason rows and `statusHistory` contains immutable status/reason snapshots. Updating status clears old reasons; a reason-only change can trigger `StatusReasonChanged` at `After`.
+
 ### Collections
 
 | Field | Type | Notes |
