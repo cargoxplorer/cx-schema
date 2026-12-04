@@ -56,7 +56,7 @@ npx cxtms create workflow <name> --template <template>
 
 **Workflow overrides** — active workflows in the same organization with the same case-insensitive `workflow.name` form an override group. Only the highest `workflow.priority` is effective (default 50; lowest workflow ID wins ties). Use a higher priority to replace a base-app workflow without modifying it. The rule covers triggers, schedules, execution by name, MCP surfaces, public API routes, and document workflows; deactivating or deleting the winner restores the next-highest definition.
 
-**`entity-trigger`** — set `entityName`, `eventType` (Modified/Created/Deleted), `position` (Before/After), `conditions` on `changes`. Access entity via `{{ entity.* }}`. Before: use `Validation/Validate@1`. After: cascade changes.
+**`entity-trigger`** — set `entityName`, `eventType` (Added/Modified/Deleted, or StatusReasonChanged on Order/Commodity/Job, After only), `position` (Before/After), `conditions` on `changes`. Access entity via `{{ entity.* }}`. Before: use `Validation/Validate@1`. After: cascade changes.
 
 **`document`** — keep `file`/`fileName`/`fileDisposition` outputs. Update `Document/Render@1`: `engine` (handlebars/jsrender), `recipe` (chrome-pdf/html-to-xlsx), `content` (HTML template), `data` mapping.
 
@@ -162,7 +162,7 @@ triggers:
     name: ManualTrigger
   - type: Entity
     entityName: "Order"
-    eventType: Added | Modified | Deleted
+    eventType: Added | Modified | Deleted | StatusReasonChanged   # StatusReasonChanged: Order, Commodity, Job; After only
     position: Before | After
 
 schedules:
@@ -192,7 +192,7 @@ events:                                     # Workflow-level event handlers
 
 **Outputs stored as**: `ActivityName.StepName.outputKey` (in both activity and global scope)
 
-**System variables**: `organizationId`, `currentUserId`, `executionId`, `workflowId`, `triggerType`, `eventType`, `position`, `entityName`, `entityId`, `entity`, `data`, `changes`
+**System variables**: `organizationId`, `currentUserId`, `executionId`, `workflowId`, `triggerType`, `eventType`, `position`, `entityName`, `entityId`, `entity`, `data`, `changes`, `statusReasons` (Order/Commodity/Job triggers: on `StatusReasonChanged`, and on `Modified` when the status changed)
 
 **Conditions**: Any step/activity can have `conditions` — all must be true (AND) or step is skipped.
 
@@ -490,6 +490,6 @@ npx cxtms workflow log <executionId> --json --console
 4. **Do not change `workflowId` or `filePath`** — set correctly by CLI scaffold
 5. **Standard workflows** require `activities` with at least one step per activity
 6. **Flow workflows** require `entity`, `states`, `transitions` (no `activities`)
-7. **Entity triggers** require `entityName` and `eventType`
+7. **Entity triggers** require `entityName` and `eventType`. To react to status reasons use `eventType: StatusReasonChanged` (Order, Commodity, Job; `position: After` is required, without it the trigger never runs), not `Modified`: a reason-only change does not modify the order, commodity or job row. Match reasons by `code` in `statusReasons` (see ref-entity.md "Status reasons")
 8. **Always use null-safe `?`** on variable paths — `Activity?.Step?.output?` — unless referencing guaranteed system variables (see Variable References section)
 9. **Always validate** the final YAML: `npx cxtms <file.yaml>`
