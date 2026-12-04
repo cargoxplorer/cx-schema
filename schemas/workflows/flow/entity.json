@@ -59,7 +59,8 @@
               "AirShipmentOrder",
               "OceanShipmentOrder",
               "LoadOrder",
-              "DeliveryOrder"
+              "DeliveryOrder",
+              "ExportOrder"
             ]
           }
         }
