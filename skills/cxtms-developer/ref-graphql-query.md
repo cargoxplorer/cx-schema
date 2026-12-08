@@ -446,6 +446,59 @@ High-level summary of changes (grouped by change event):
 | `userName` | `String` |
 | `email` | `String` |
 
+## Analytics models
+
+Analytics models (built by `Analytics/Model@1`, see `cxtms-workflow-builder/ref-analytics.md`) are not in the main schema. Each organization has its own generated schema on a separate endpoint:
+
+```
+POST /api/orgs/{organizationId}/analytics/graphql
+Content-Type: application/json
+```
+
+`npx cxtms query` targets `/api/graphql` and cannot reach it. Send the request with the same bearer token.
+
+Every exposed model is a root field with the usual paging shape. The organization comes from the URL, so there is no `organizationId` argument:
+
+```graphql
+{
+  orderBacklogDaily(filter: "stage:Open AND snapshotDate:>=2026-01-01", orderBy: "-snapshotDate", take: 50) {
+    totalCount
+    items {
+      snapshotDate
+      stage
+      orders
+      orderStates(take: 5, orderBy: "-orderId") { orderId }   # a relation declared on the model
+    }
+  }
+}
+```
+
+List what exists and what the caller may read:
+
+```graphql
+{ models { name kind lastBuiltAt available problem
+           columns { name type column }
+           relations { name model many available } } }
+```
+
+Differences from the main schema:
+
+| Topic | Analytics endpoint |
+|---|---|
+| Arguments | `filter`, `orderBy`, `skip`, `take`. No `search`, no `organizationId`. |
+| `take` | Default 100, maximum 10000. |
+| `totalCount` | Counted only when selected. Leave it out when it is not shown. |
+| Filter fields | The model's own columns, by field name (`snapshotDate`) or column name (`snapshot_date`). No nested paths, no `customValues` paths, no filtering on json columns. |
+| Negative numbers | Quote them: `delta:"-5"`. `delta:-5` means "not 5". Ranges and comparisons take them as written: `delta:>-5`, `delta:[-5 TO 5]`. |
+| Date math | Not supported (`NOW-1DAY`). Pass a date. |
+| `orderBy` | Comma-separated fields, `-` for descending. The `~type` and `:value` suffixes are not supported. Results are always ordered, so paging is stable. |
+| Relations | Only those declared on the model. A `many` relation takes `filter`, `orderBy`, `take`. A relation list can be `null` when the caller lacks the other model's permission. |
+| Types | `date` → `Date`; timestamps → `DateTime` in UTC; `numeric` → `Decimal`; `jsonb` → `JSON`; arrays and other types → `String` in PostgreSQL text form (`{1,2,3}`). |
+| Limits | Query depth 10 (seven relation hops). At most 100000 rows per request, counting related rows. One operation per request, body up to 1 MB. |
+| Permissions | `API/AnalyticsModel/<model>/List` per model, including through a relation. Denied unless declared in an app module. |
+
+Errors come back as GraphQL field errors with a readable message; the failed field is `null` and the rest of the response is intact. Analytics errors carry `extensions.code: "ANALYTICS_QUERY"`; a missing permission carries `AUTH_NOT_AUTHORIZED`.
+
 ## Workflow Execution Queries
 
 ### `executeWorkflow` idempotency
