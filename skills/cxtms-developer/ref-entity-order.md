@@ -74,8 +74,8 @@ Order GraphQL quick search (`orders(search:)` and `orderGroupBy(search:)`) match
 | `orderTags` | `[OrderTag]` | |
 | `orderCarriers` | `[OrderCarrier]` | |
 | `dispatchRouteStopOrders` | `[DispatchRouteStopOrder]` | Stop membership links for this order; expand `dispatchRouteStop` to inspect route, stop status, or stop tracking events |
-| `statusReasons` | `[OrderStatusReason]` | Reasons applied to the current status: `statusReasonId`, `notes`, `reason { code text sortOrder isInactive }`. Filter: `statusReasons.reason.code:SHORT` |
-| `statusHistory` | `[OrderStatusHistory]` | One row per state: `orderStatusId`, `created` (state began; the latest row is current), `createdBy`, `reasons { statusReasonId code text notes }` (copied). Filter: `statusHistory.reasons.code:SHORT` (ever had the reason) |
+| `statusReasons` | `[OrderStatusReason]` | Reasons applied to the current status: `statusReasonId`, `notes`, `reason { code description sortOrder isInactive }`. Filter: `statusReasons.reason.code:SHORT` |
+| `statusHistory` | `[OrderStatusHistory]` | One row per state: `orderStatusId`, `created` (state began; the latest row is current), `createdBy`, `reasons { statusReasonId code description notes }` (copied). Filter: `statusHistory.reasons.code:SHORT` (ever had the reason) |
 | `allTags` | `[OrderAllTagsView]` | View: all tags including from commodities |
 | `allRelatedOrders` | `[OrderRelatedOrdersView]` | Organization-scoped related orders backed by the kinship view; preferred filter/sort navigation, e.g. `allRelatedOrders[relatedOrder.orderType:BookingOrder].relatedOrder.trackingNumber` |
 | `relatedOrdersV3` | `[OrderRelatedOrdersV3View]` | Compatibility navigation over the same relation for existing module paths |
@@ -257,14 +257,14 @@ Items: a reason id, a reason code, or `{ statusReasonId | code, notes }`.
 **Status history** (`order.statusHistory`, `commodity.statusHistory`, `job.statusHistory`; root lists
 `orderStatusHistories`, `commodityStatusHistories`, `jobStatusHistories` with `filter` such as `orderId:100`, newest
 first): one row per state (status + reasons). A status change or a reason-only change adds a row;
-`created` is when the state began and `createdBy` the user who entered it. `reasons` are copies (code, text,
+`created` is when the state began and `createdBy` the user who entered it. `reasons` are copies (code, description,
 notes), so editing a reason definition does not rewrite history. Clearing a commodity or job status adds a row
 without a status. Reads need `API/Order|Commodity|Job/List`.
 
 ```graphql
 query {
   orders(organizationId: 1, filter: "statusReasons.reason.code:SHORT") {
-    items { orderNumber orderStatus { orderStatusName } statusReasons { notes reason { code text } } }
+    items { orderNumber orderStatus { orderStatusName } statusReasons { notes reason { code description } } }
   }
 }
 ```

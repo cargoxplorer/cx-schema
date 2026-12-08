@@ -362,7 +362,7 @@ codes (preferred in workflows), reason ids, or `{ code | statusReasonId, notes }
 **Reacting to reasons** — `eventType: StatusReasonChanged` (Order, Commodity, Job; `position: After` only). It fires
 once per save when reasons are added, removed or re-noted without a status change. A save that also changes the status
 fires only `Modified` (with `changes.OrderStatusId`), never `StatusReasonChanged`. Both carry `statusReasons`:
-`[{ statusReasonId, code, text, notes }]`, sorted by the reasons' sort order.
+`[{ statusReasonId, code, description, notes }]`, sorted by the reasons' sort order.
 
 ```yaml
 triggers:
