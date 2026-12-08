@@ -114,6 +114,25 @@
             }
           }
         },
+        "valueLabelTemplate": {
+          "type": "string",
+          "description": "Template used to label the stored group value before grouped results load. Used with subItems instead of valueQuery."
+        },
+        "subItems": {
+          "type": "object",
+          "description": "Render nested choices under each async result group and write selected choices to a sibling form array.",
+          "properties": {
+            "path": { "type": "string", "description": "Nested list path relative to each group." },
+            "parentFieldName": { "type": "string", "description": "Nested object field identifying its parent group." },
+            "valueFieldName": { "type": "string", "description": "Nested item identifier field." },
+            "itemLabelTemplate": { "type": "string", "description": "Template for nested item labels." },
+            "fieldName": { "type": "string", "description": "Root form array receiving selected nested items." },
+            "allowMultiple": { "type": "boolean", "default": false },
+            "hint": { "type": "string" },
+            "disabled": { "description": "Boolean or template controlling nested choices.", "oneOf": [{ "type": "boolean" }, { "type": "string" }] }
+          },
+          "required": ["path", "parentFieldName", "valueFieldName", "itemLabelTemplate", "fieldName"]
+        },
         "allowMultiple": {
           "type": "boolean",
           "description": "Allow multiple selection",
@@ -204,6 +223,10 @@
           }
         }
       ]
+    },
+    "subItemsDisabled": {
+      "description": "Boolean or template overriding options.subItems.disabled.",
+      "oneOf": [{ "type": "boolean" }, { "type": "string" }]
     },
     "queries": {
       "type": "array",

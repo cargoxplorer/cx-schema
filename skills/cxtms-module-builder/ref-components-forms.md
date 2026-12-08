@@ -388,6 +388,12 @@ For `type: select`, the web renderer forwards the parsed `disabled` value to the
 | `time` | Time picker |
 | `select` | Dropdown select from `items[]` |
 | `select-async` | Async search select (GraphQL-backed) |
+
+For a grouped async select, set `options.subItems`. Groups come from `searchQuery.path`; nested choices come from
+`subItems.path`. The field stores the group value and writes choices to the root array named by `subItems.fieldName`.
+Configure `parentFieldName`, `valueFieldName`, `itemLabelTemplate`, and optional `allowMultiple`, `hint`, or templated
+`disabled`. Use top-level `subItemsDisabled` when overriding a wrapped field. Grouped mode does not run `valueQuery`,
+`onChange`, `onSelectValue`, or `transformValue`.
 | `autocomplete` | Autocomplete from `items[]` |
 | `autocomplete-async` | Async autocomplete (GraphQL-backed) |
 | `autocomplete-googleplaces` | Google Places autocomplete |

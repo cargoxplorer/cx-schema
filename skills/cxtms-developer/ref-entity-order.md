@@ -234,7 +234,7 @@ applies to orders, commodities and jobs.
 | `statusReasonId` | `int` | PK |
 | `orderStatusId` / `commodityStatusId` / `jobStatusId` | `int?` | Exactly one is set: the status the reason belongs to |
 | `code` | `string(50)` | Stable key workflows and integrations match on; unique within the status (case-insensitive) |
-| `text` | `string(255)` | Display text |
+| `description` | `string(255)` | Display text |
 | `isInactive` | `bool` | Not offered for new use; stays on records and in history |
 | `sortOrder` | `int` | Display order (default list order: sortOrder, code) |
 | `customValues` | `Dictionary` | jsonb |
@@ -243,6 +243,11 @@ Mutations follow the server conventions: `createStatusReason(input: { organizati
 `updateStatusReason(input: { organizationId, statusReasonId, values })` (status and organization cannot change),
 `deleteStatusReason(input: { organizationId, statusReasonId })` (refused for a reason applied to any record; deactivate
 it instead). API permissions: `API/StatusReason/Create|Update|Delete|List|Get`.
+
+`OrderStatus`, `CommodityStatus`, and `JobStatus` each expose `statusReasons`: active reasons only, ordered by
+`sortOrder`, then `code`. Use these nested lists for pickers; use the root query when inactive reasons are needed.
+Default data may seed `entity: statusReason`; each row requires `Code`, `Description`, and exactly one of
+`OrderStatusName`, `CommodityStatusName`, or `JobStatusName`.
 
 **Applied reasons** (`order.statusReasons`, `commodity.statusReasons`, `job.statusReasons`): set them with the
 `statusReasons` field of the update (GraphQL `updateOrder` / `updateCommodity` / `updateJob`, tasks
