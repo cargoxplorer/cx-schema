@@ -102,6 +102,8 @@ Field names as used in workflow expressions: `{{ entity.description }}`, `{{ ent
 | `orderCommodities` | `[OrderCommodity]` | Join to orders (has own `customValues`) |
 | `commodityTrackingNumbers` | `[CommodityTrackingNumber]` | Tracking numbers |
 | `commodityTags` | `[CommodityTag]` | Tags (has own `customValues`) |
+| `statusReasons` | `[CommodityStatusReason]` | Reasons applied to the current status (`statusReasonId`, `notes`, `reason`). Filter: `statusReasons.reason.code:DMG`. See "Status Reasons and Status History" in ref-entity-order.md |
+| `statusHistory` | `[CommodityStatusHistory]` | One row per state with copied reasons; commodities without a status have none. Filter: `statusHistory.reasons.code:DMG` |
 | `allTags` | `[CommodityAllTagsView]` | View: includes inherited tags |
 | `trackingEvents` | `[TrackingEvent]` | |
 | `shipments` | `[Order]` | Related orders (GraphQL) |

@@ -9,6 +9,7 @@
 - OrderTypes Enum
 - EntityTypes Enum (for OrderEntity)
 - Order CustomValues
+- Status Reasons and Status History
 
 Field names as used in workflow expressions: `{{ entity.orderId }}`, `{{ entity.customValues.myField }}`.
 
@@ -73,6 +74,8 @@ Order GraphQL quick search (`orders(search:)` and `orderGroupBy(search:)`) match
 | `orderTags` | `[OrderTag]` | |
 | `orderCarriers` | `[OrderCarrier]` | |
 | `dispatchRouteStopOrders` | `[DispatchRouteStopOrder]` | Stop membership links for this order; expand `dispatchRouteStop` to inspect route, stop status, or stop tracking events |
+| `statusReasons` | `[OrderStatusReason]` | Reasons applied to the current status: `statusReasonId`, `notes`, `reason { code description sortOrder isInactive }`. Filter: `statusReasons.reason.code:SHORT` |
+| `statusHistory` | `[OrderStatusHistory]` | One row per state: `orderStatusId`, `created` (state began; the latest row is current), `createdBy`, `reasons { statusReasonId code description notes }` (copied). Filter: `statusHistory.reasons.code:SHORT` (ever had the reason) |
 | `allTags` | `[OrderAllTagsView]` | View: all tags including from commodities |
 | `allRelatedOrders` | `[OrderRelatedOrdersView]` | Organization-scoped related orders backed by the kinship view; preferred filter/sort navigation, e.g. `allRelatedOrders[relatedOrder.orderType:BookingOrder].relatedOrder.trackingNumber` |
 | `relatedOrdersV3` | `[OrderRelatedOrdersV3View]` | Compatibility navigation over the same relation for existing module paths |
@@ -218,3 +221,55 @@ orders(
 
 **Resolver pattern** — Many GraphQL fields resolve entities from customValues IDs:
 `getContact(idPropertyName)` reads `customValues[idPropertyName]` as a contact ID and returns the full Contact object. `getTerminal(idPropertyName)` uses the same pattern for terminal IDs. Same pattern for ports, vessels, countries, routes, etc.
+
+## Status Reasons and Status History
+
+A status can carry reasons: status `Exception` with reasons `SHORT` (Shortage) and `DMG` (Damage). The same model
+applies to orders, commodities and jobs.
+
+**StatusReason** (definition, `statusReason` / `statusReasons(organizationId, filter, search, orderBy)` queries):
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `statusReasonId` | `int` | PK |
+| `orderStatusId` / `commodityStatusId` / `jobStatusId` | `int?` | Exactly one is set: the status the reason belongs to |
+| `code` | `string(50)` | Stable key workflows and integrations match on; unique within the status (case-insensitive) |
+| `text` | `string(255)` | Display text |
+| `isInactive` | `bool` | Not offered for new use; stays on records and in history |
+| `sortOrder` | `int` | Display order (default list order: sortOrder, code) |
+| `customValues` | `Dictionary` | jsonb |
+
+Mutations follow the server conventions: `createStatusReason(input: { organizationId, values })`,
+`updateStatusReason(input: { organizationId, statusReasonId, values })` (status and organization cannot change),
+`deleteStatusReason(input: { organizationId, statusReasonId })` (refused for a reason applied to any record; deactivate
+it instead). API permissions: `API/StatusReason/Create|Update|Delete|List|Get`.
+
+**Applied reasons** (`order.statusReasons`, `commodity.statusReasons`, `job.statusReasons`): set them with the
+`statusReasons` field of the update (GraphQL `updateOrder` / `updateCommodity` / `updateJob`, tasks
+`Order/Update@1|@2`, `Commodity/Update@1|@2`, `Job/Update@1`). The list replaces the applied set; `[]` removes all.
+Items: a reason id, a reason code, or `{ statusReasonId | code, notes }`.
+
+- Every reason must belong to the record's status after the same update (the status change of the update, including
+  `orderStatusName` / `commodityStatusName`, is applied first). A new reason must be active.
+- Changing the status clears the applied reasons, on every path (screens, workflows, Flow).
+- A reason-only change does not touch `lastOrderStatusModified`.
+
+**Status history** (`order.statusHistory`, `commodity.statusHistory`, `job.statusHistory`; root lists
+`orderStatusHistories`, `commodityStatusHistories`, `jobStatusHistories` with `filter` such as `orderId:100`, newest
+first): one row per state (status + reasons). A status change or a reason-only change adds a row;
+`created` is when the state began and `createdBy` the user who entered it. `reasons` are copies (code, description,
+notes), so editing a reason definition does not rewrite history. Clearing a commodity or job status adds a row
+without a status. Reads need `API/Order|Commodity|Job/List`.
+
+```graphql
+query {
+  orders(organizationId: 1, filter: "statusReasons.reason.code:SHORT") {
+    items { orderNumber orderStatus { orderStatusName } statusReasons { notes reason { code description } } }
+  }
+}
+```
+
+Conditions on the same collection are merged into one element match, so `A AND B` on reason codes finds nothing; use
+`OR`, or filter twice.
+
+Workflow triggers: see `StatusReasonChanged` in the `cxtms-workflow-builder` skill (SKILL.md and ref-entity.md).

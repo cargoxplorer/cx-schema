@@ -23,8 +23,8 @@
     },
     "eventType": {
       "type": "string",
-      "enum": ["Added", "Modified", "Deleted", "Installed"],
-      "description": "Event type. Entity triggers: Added, Modified or Deleted. App triggers: Installed only, which fires at the end of every successful install of the app (first install, update, forced reinstall)."
+      "enum": ["Added", "Modified", "Deleted", "StatusReasonChanged", "Installed"],
+      "description": "Event type. Entity triggers: Added, Modified, Deleted or StatusReasonChanged. StatusReasonChanged: the status reasons of an Order, Commodity or Job changed without a status change; After only, payload variable statusReasons. App triggers: Installed only, which fires at the end of every successful install of the app (first install, update, forced reinstall)."
     },
     "position": {
       "type": "string",
@@ -109,7 +109,30 @@
       "else": {
         "properties": {
           "eventType": {
-            "enum": ["Added", "Modified", "Deleted"]
+            "enum": ["Added", "Modified", "Deleted", "StatusReasonChanged"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "StatusReasonChanged"
+          }
+        },
+        "required": ["eventType"]
+      },
+      "then": {
+        "required": ["position"],
+        "properties": {
+          "entityName": {
+            "enum": ["Order", "Commodity", "Job"],
+            "description": "StatusReasonChanged is raised for Order, Commodity and Job only"
+          },
+          "position": {
+            "const": "After",
+            "description": "StatusReasonChanged runs after the save is committed; required, a trigger without a position never runs"
           }
         }
       }
