@@ -273,6 +273,32 @@ orders(organizationId: 1, take: 1) {
 }
 ```
 
+## Grouped counts
+
+Count per group on the server with `orderGroupBy` (orders) or `commodityGroupBy` (commodities). Do not read a
+page with a large `take` and count it in a `transform`: past the `take` the figures are silently partial.
+
+```graphql
+{
+  commodityGroupBy(organizationId: 1,
+    filter: "orderCommodities[order.orderType:ParcelShipment].order.orderEntities[entityType:Consignee].contact.contactType:PoolPoint",
+    groupBy: "orderCommodities[order.orderType:ParcelShipment].order.orderEntities[entityType:UltimateConsignee].contactId") {
+    totalCount
+    groups { keys count }
+  }
+}
+```
+
+- `filter` and `search` work as on `commodities`, so a figure and the list it opens agree when both use the same filter.
+- `groupBy` is one path in the filter's syntax: a column (`commodityStatusId`), `customValues.x`, or a path through
+  collections with `coll[path:value]`. Several keys in one call are rejected.
+- `keys` holds the `groupBy` string as given and its value: `null` when the path finds nothing (a carton on no
+  shipment), an enum by name (`"ParcelShipment"`), so it can go back into a filter.
+- `totalCount` is the number of groups. The number of commodities is the sum of `count`.
+- Groups come largest first. One commodity counts once, in one group; when the path has several values for it (a
+  carton on two shipments of different stores), which group it lands in is not defined.
+- Needs `API/Commodity/List`, and counts only the commodities the user can list.
+
 ## Audit Change History
 
 ### Entity-level: `changeHistory` computed field
