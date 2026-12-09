@@ -446,6 +446,63 @@ High-level summary of changes (grouped by change event):
 | `userName` | `String` |
 | `email` | `String` |
 
+## Analytics Models
+
+Analytics models (built by `Analytics/Model@1`, see `cxtms-workflow-builder/ref-analytics.md`) are not in the main schema. Each organization has its own generated schema on a separate endpoint:
+
+```
+POST /api/orgs/{organizationId}/analytics/graphql
+Content-Type: application/json
+```
+
+`npx cxtms query` targets `/api/graphql` and cannot reach it. Send the request with the same bearer token. App module components cannot query this endpoint yet (the frontend has one GraphQL client, fixed to `/api/graphql`); until module support exists it is for external clients and integrations.
+
+Every exposed model is a root field with the usual paging shape. The organization comes from the URL, so there is no `organizationId` argument:
+
+```graphql
+{
+  orderBacklogDaily(filter: "stage:Pending AND snapshotDate:>=2026-01-01", orderBy: "-snapshotDate", take: 50) {
+    totalCount
+    items {
+      snapshotDate
+      stage
+      division
+      orders
+      orderStates(take: 5, orderBy: "-orderId") { orderId orderNumber }   # a relation declared on the model
+    }
+  }
+}
+```
+
+List what exists and what the caller may read:
+
+```graphql
+{ models { name kind lastBuiltAt available problem
+           columns { name type column }
+           relations { name model many available } } }
+```
+
+Differences from the main schema:
+
+| Topic | Analytics endpoint |
+|---|---|
+| Arguments | `filter`, `orderBy`, `skip`, `take`. No `search`, no `organizationId`. |
+| `take`, `skip` | `take` 1 to 10000, default 100; `skip` 0 or more. Outside the range the field fails. |
+| `totalCount` | Counted only when selected. Leave it out when it is not shown. |
+| Filter fields | The model's own columns, by field name (`snapshotDate`) or column name (`snapshot_date`). No nested paths, no `customValues` paths. `JSON` columns and columns returned in text form support only `_exists_:field` and `_missing_:field`, and cannot be sorted on. |
+| Dates | `Date` values are exactly `yyyy-MM-dd`. Quote a `DateTime` value that has a time, because of its `:`: `created:"2026-01-01T10:00:00Z"`; without an offset it is read as UTC. |
+| Negative numbers | Quote them: `delta:"-5"`. `delta:-5` means "not 5". Ranges and comparisons take them as written: `delta:>-5`, `delta:[-5 TO 5]`. |
+| Date math | Not supported (`NOW-1DAY`). Pass a date. |
+| `orderBy` | Comma-separated fields, `-` for descending. The `~type` and `:value` suffixes are not supported. Results are always ordered, so paging is stable. |
+| Relations | Only those declared on the model. A `many` relation takes `filter`, `orderBy`, `take` (no `skip`). A relation list can be `null` when the caller lacks the other model's permission. |
+| Types | `integer`, `smallint` → `Int`; `bigint` (so `count(*)`) → `Long`; `numeric` → `Decimal`; `real`, `double precision` → `Float`; `boolean` → `Boolean`; `date` → `Date`; timestamps → `DateTime` in UTC; `uuid` → `UUID`; `json`, `jsonb` → `JSON`; arrays and other types → `String` in PostgreSQL text form (`{1,2,3}`). |
+| Limits | Query depth 10 (seven relation hops). At most 100000 rows per request, counting related rows. One request per call, body up to 1 MB: no batching, no persisted queries. |
+| Permissions | `API/AnalyticsModel/<model>/List` per model, including through a relation; `API/AnalyticsModel/*` grants every model. A name no role holds refuses everyone except system administrators. Where API permission checking is off, every user of the organization can read every exposed model. |
+
+Errors come back as GraphQL field errors with a readable message; the failed field is `null` and the rest of the response is intact. Analytics errors carry `extensions.code: "ANALYTICS_QUERY"`; a missing permission carries `AUTH_NOT_AUTHORIZED`.
+
+A request refused before the query runs gets an HTTP problem response instead: 401 without a token, 403 when the caller has no access to the organization, 404 for an organization id that is not a positive number, 405 for `GET`, 415 when the body is not `application/json`, 413 over 1 MB, 400 for a batch or a body that is not one GraphQL request with a query, 503 when analytics is unavailable.
+
 ## Workflow Execution Queries
 
 ### `executeWorkflow` idempotency
