@@ -730,6 +730,8 @@ Accordion collections support `itemHeaderFields` for interactive fields that rem
 
 For `datetime`, `time`, and `select-async` fields, `displayMode: readEdit` renders the current value as text until clicked. Date/time fields stay in edit mode while their calendar popup is open and return to text when it closes; other fields return on blur.
 
+For grouped `select-async` fields configured with `options.subItems`, a second click on the currently selected, unfolded group folds its sub-items without clearing the group value; the next click unfolds it again.
+
 ```yaml
 component: field-collection
 name: businessHours
