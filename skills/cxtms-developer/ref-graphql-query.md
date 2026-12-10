@@ -30,7 +30,7 @@ Entity-specific extras:
 
 Available root queries: `orders`, `contacts`, `commodities`, `accountingTransactions`, `jobs`, `entityFields`, and others.
 
-`commodityGroupBy(organizationId, groupBy, filter?, search?)` counts commodities by one filter path in the database. It returns `{ totalCount, groups { key, count } }`; `totalCount` is the number of groups. Organization scope, row-level security, Lucene filtering, and commodity search are applied before grouping.
+`commodityGroupBy(organizationId, groupBy, filter?, search?)` counts commodities by one filter path in the database. It returns `{ totalCount, groups { keys, count } }`; `keys` maps the requested path to its grouped value and `totalCount` is the number of groups. Organization scope, row-level security, Lucene filtering, and commodity search are applied before grouping.
 
 `entityFields` returns field metadata. When `entityName` is supplied, the API filters out inactive fields and duplicate field names resolve to the active definition with the highest `priority`.
 
