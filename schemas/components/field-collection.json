@@ -449,7 +449,20 @@
         "autoItemTitle": { "type": "boolean", "default": true },
         "density": { "type": "string", "enum": ["compact", "comfortable"], "default": "compact" },
         "rowVariant": { "type": "string", "enum": ["card", "flat"], "default": "card", "description": "Row chrome: card uses a bordered panel; flat uses dividers while retaining the open-row accent." },
-        "nestedVariant": { "type": "string", "enum": ["panel", "rail", "none"], "default": "panel", "description": "Nested collection chrome: panel uses a box, rail uses a left border and indent, and none removes wrapper chrome." }
+        "nestedVariant": { "type": "string", "enum": ["panel", "rail", "none"], "default": "panel", "description": "Nested collection chrome: panel uses a box, rail uses a left border and indent, and none removes wrapper chrome." },
+        "dragSource": {
+          "type": "object",
+          "required": ["type"],
+          "properties": { "type": { "type": "string" }, "data": {} },
+          "description": "Make rows cross-component drag sources; data is resolved as a row template and defaults to the row"
+        },
+        "drop": {
+          "type": "object",
+          "properties": { "accept": { "type": "array", "items": { "type": "string" } } },
+          "description": "Accepted cross-component drag types"
+        },
+        "onItemDrop": { "$ref": "../schemas.json#/definitions/actionsList", "description": "Actions run for an accepted external row drop" },
+        "emptyText": { "type": ["string", "object"], "description": "Localized empty-state text" }
       }
     }
   },

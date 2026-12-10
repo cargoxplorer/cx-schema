@@ -42,6 +42,11 @@
           "default": "cards",
           "description": "cards (default): header and tab strip on one card, each tab's content on its own card below. classic: the original layout, header, tab strip and content in one card"
         },
+        "variant": {
+          "type": "string",
+          "enum": ["steps"],
+          "description": "Render visible tabs as a numbered wizard stepper while retaining tabs_<name>_ix navigation"
+        },
         "defaultTab": {
           "type": "string",
           "description": "Name of the tab to open when the URL has no tab param"

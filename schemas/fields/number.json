@@ -33,6 +33,11 @@
       "description": "Whether field is disabled",
       "x-example": false
     },
+    "variant": {
+      "type": "string",
+      "enum": ["stepper"],
+      "description": "Render minus and plus controls around an editable numeric value"
+    },
     "min": {
       "type": "number",
       "description": "Minimum value",

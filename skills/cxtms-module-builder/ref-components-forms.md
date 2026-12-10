@@ -365,7 +365,7 @@ For `type: select`, the web renderer forwards the parsed `disabled` value to the
 | Type | Description |
 |------|-------------|
 | `text` | Standard text input. `multiple: true` → multi-value tags |
-| `number` | Numeric input |
+| `number` | Numeric input. `variant: stepper` adds minus/value/plus controls and honors templated `min`, `max`, and `step`. |
 | `number-select` | Numeric input with up/down controls and long-press repeat; supports `min`, `max`, `step`, and `options.decimalScale` / `fixedDecimalScale` / `allowNegative` |
 | `email` | Email input |
 | `password` | Password input |
@@ -373,7 +373,7 @@ For `type: select`, the web renderer forwards the parsed `disabled` value to the
 | `textarea` | Multi-line text with `rows` prop |
 | `checkbox` | Boolean checkbox |
 | `radio` | Radio button (use `value` prop) |
-| `toggle` | Segmented toggle button group. `allowMultiple: true` gives array values; MUI props (size, color, orientation) live under `options`. Supports icons, disabled items, `enforceValue`, and `defaultValue`. |
+| `toggle` | Segmented toggle button group. `variant: cards` renders selectable cards and supports an item `description`. `allowMultiple: true` gives array values; MUI props (size, color, orientation) live under `options`. Supports icons, disabled items, `enforceValue`, and `defaultValue`. |
 | `color` | Color value input with palette presets and an optional custom picker. Use `options.presets` for `{value,label?}[]` (or a template resolving to that array) and `options.allowCustom: false` to restrict selection to presets. |
 | `date` | Date picker |
 | `datetime` | Date + time picker |
@@ -643,6 +643,10 @@ When `options.allowRemove` is enabled and the item count is above `minItems`, re
 | `showIndex` | `boolean` | `false` | Show item index |
 | `showDragHandle` | `boolean` | `false` | Show drag handles |
 | `showMoveButtons` | `boolean` | `false` | Show up/down move buttons for accessible reordering; requires `options.allowReorder` |
+| `dragSource` | `{type,data?}` | — | Make each row an external drag source; `data` is a row template and defaults to the row |
+| `drop.accept` | `string[]` | — | Accept matching drag types from other collections or planner-style sources |
+| `onItemDrop` | `action[]` | — | Runs with `dragItem`, `dragType`, `dragSource`, `fieldName`, `items`, and `dropPoint` |
+| `emptyText` | `ILocalizeString` | `No items yet` | Empty collection text |
 | `label` | `ILocalizeString` | — | Enables a collection header; nested collections use a compact section header |
 | `itemTitle` | `string` | derived | Field path or template for the accordion row title |
 | `itemExpanded` | `string` | — | Per-row template for initial expansion; overrides `defaultExpanded` |

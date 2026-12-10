@@ -41,6 +41,11 @@
       "oneOf": [{ "type": "string" }, { "type": "number" }, { "type": "boolean" }],
       "description": "Initial selected value."
     },
+    "variant": {
+      "type": "string",
+      "enum": ["buttons", "cards"],
+      "description": "Render options as segmented buttons or selectable cards"
+    },
     "items": {
       "type": "array",
       "description": "Toggle button options",
@@ -57,6 +62,7 @@
             "oneOf": [{ "type": "string" }, { "type": "number" }, { "type": "boolean" }]
           },
           "icon": { "type": "string" },
+          "description": { "type": "string", "description": "Supporting text shown by the cards variant" },
           "disabled": { "type": "boolean" }
         },
         "required": ["label", "value"],
