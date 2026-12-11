@@ -32,6 +32,21 @@ Palette keys (`primary`, `secondary`, `success`, `warning`, `error`, `info`) in 
 
 ## dataGrid
 
+### Column permissions
+
+A view column (`views[].columns[]`) and an entity field can require a permission. Users without it do not see the column, and the column selector excludes the field and any fields beneath a permission-gated linked-entity folder. Put an entity field permission inside `props`; there is no top-level `permission` on an entity field.
+
+```yaml
+entities:
+  - name: LubeAvtoFreight
+    fields:
+      - name: 'jof: relatedOrdersV3(filter:"orderType:LoadOrder").0'
+        displayName: { en-US: JOF }
+        fieldType: LoadOrder
+        props:
+          permission: FreightsGrid/Columns/JofFields
+```
+
 Full-featured data table with views, filtering, sorting, pagination, and row actions.
 
 **Responsive layout:**
