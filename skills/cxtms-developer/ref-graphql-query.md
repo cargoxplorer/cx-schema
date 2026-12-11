@@ -455,7 +455,7 @@ POST /api/orgs/{organizationId}/analytics/graphql
 Content-Type: application/json
 ```
 
-`npx cxtms query` targets `/api/graphql` and cannot reach it. Send the request with the same bearer token. App module components cannot query this endpoint yet (the frontend has one GraphQL client, fixed to `/api/graphql`); until module support exists it is for external clients and integrations.
+`npx cxtms query` targets `/api/graphql` and cannot reach it. Send the request with the same bearer token. On web, a module's `datasource` reads it with `queryAnalytics` instead of `query` (see `cxtms-module-builder/ref-components-data.md`).
 
 Every exposed model is a root field with the usual paging shape. The organization comes from the URL, so there is no `organizationId` argument:
 
