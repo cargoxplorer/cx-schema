@@ -152,6 +152,11 @@
             "type": "boolean",
             "description": "Update existing matching records instead of skipping them"
           },
+          "priority": {
+            "type": "integer",
+            "default": 0,
+            "description": "Import order for this default-data block. Lower values run first; equal priorities preserve module-file order."
+          },
           "data": {
             "type": "array",
             "description": "Rows to import",

@@ -255,6 +255,8 @@ Data entry form with validation, queries, and submission. Wraps React Hook Form'
 
 Named forms expose `{{<formName>.dirty}}` in action templates. The value compares current fields with the last loaded `initialValues`, treats `null`, `undefined`, and `''` as equivalent empty values, and resets after reload. It is not available to component visibility or disabled templates.
 
+Named queries use `query` for the main GraphQL schema. Use `queryAnalytics` with the same `command` and `variables` shape for the current organization's analytics endpoint; when both keys are present, `queryAnalytics` wins.
+
 Use `- reload: orderForm` to refetch and replace a mounted form's `initialValues` without remounting its children. Reload discards unsaved edits; `refresh` keeps current values and only recomputes the component. Multiple reload targets are supported as an array. Dialog `onClose` actions can read values written inside the dialog as well as the caller store, allowing reloads to be conditional.
 
 ```yaml

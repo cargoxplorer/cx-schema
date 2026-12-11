@@ -47,6 +47,8 @@ npx cxtms create module <name> --template <template> --options '<json>'
 
 **All templates** — update module name, component names, entity fields, permissions, GraphQL queries/mutations.
 
+Module `defaultData` blocks accept an optional integer `priority` (default `0`). Lower-priority blocks import first and equal priorities retain file order. For `statusReason` rows, add `OrderType` when an `OrderStatusName` is shared by multiple order types.
+
 **`form`** — update form fields, validationSchema, query/mutation field lists. Add tabs for grouped fields. Customize toolbar buttons. Update dirtyGuard messages.
 
 **`configuration`** — update form fields, initialValues.append defaults, validationSchema rules, query/mutation field lists. Add tabs for grouped settings.
