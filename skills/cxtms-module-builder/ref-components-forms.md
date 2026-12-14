@@ -412,6 +412,7 @@ For `type: select`, the web renderer forwards the parsed `disabled` value to the
 | `navigateActionPermission` | `string` | Permission for edit icon |
 | `searchQuery` | `{name, path, params}` | Paginated search query ref |
 | `valueQuery` | `{name, path, params}` | Single-value lookup query ref |
+| `orderBy` | `string` | Template-resolved sort passed to the async search query; declare and consume its `orderBy` variable |
 | `variant` | `string` | Select variant |
 
 For an inline-create-only `select-async`, omit `valueQuery` and enable
@@ -555,6 +556,7 @@ If the key is missing or the Maps SDK fails to load, suggestions are unavailable
       itemValueTemplate: "{{contactId}}"
       allowSearch: true
       allowClear: true
+      orderBy: "contactName"
       searchQuery:
         name: getContacts
         path: contacts.items
@@ -562,6 +564,7 @@ If the key is missing or the Maps SDK fails to load, suggestions are unavailable
           search: "{{ string search }}"
           take: "{{ number pageSize }}"
           skip: "{{ number skip }}"
+          orderBy: "{{ string orderBy }}"
       valueQuery:
         name: getContact
         path: contact

@@ -144,6 +144,11 @@
           "description": "Filter expression for search queries",
           "x-example": "contactType: Carrier"
         },
+        "orderBy": {
+          "type": "string",
+          "description": "Template-resolved sort expression passed to the search query as the orderBy parameter. The referenced query must declare and consume the variable.",
+          "x-example": "-created"
+        },
         "allowCreate": {
           "type": "boolean",
           "description": "Allow creating new items inline. When valueQuery is omitted, existing primitive values are mapped directly to options and rendered without a lookup.",
