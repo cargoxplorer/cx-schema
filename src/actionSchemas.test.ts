@@ -141,3 +141,23 @@ describe('assistantContext action schema', () => {
     expect(validate({ refresh: 'ordersGrid' })).toBe(true);
   });
 });
+
+describe('refresh action schema', () => {
+  const validate = compileAllActions();
+
+  it.each([
+    { refresh: 'ordersGrid' },
+    { refresh: 'ordersView', options: { skipIfLoading: true } },
+    { refresh: 'ordersGrid', options: { highlightNew: true, highlightUpdated: true, highlightForRefreshes: 3, clearSelection: true } }
+  ])('accepts %j', (action) => {
+    expect(validate(action)).toBe(true);
+  });
+
+  it.each([
+    { refresh: 'ordersView', options: { skipIfLoading: 'yes' } },
+    { refresh: 'ordersView', options: { skipLoading: true } },
+    { refresh: 'ordersView', skipIfLoading: true }
+  ])('rejects %j', (action) => {
+    expect(validate(action)).toBe(false);
+  });
+});
