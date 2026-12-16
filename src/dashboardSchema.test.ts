@@ -25,6 +25,8 @@ describe('dashboard auto-refresh schema', () => {
 
   it.each([
     { options: { refreshInterval: '60000' } },
+    { options: { refreshInterval: 120000 } },
+    { options: { refreshInterval: -1 } },
     { options: { enableRefresh: 'yes' } },
     { onRefresh: 'storeView' }
   ])('rejects %j', (props) => {

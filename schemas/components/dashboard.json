@@ -27,7 +27,7 @@
           "type": "object",
           "properties": {
             "enableRefresh": { "type": "boolean", "default": false, "description": "Show the refresh control (refresh now, auto-refresh switch, interval) in the title row" },
-            "refreshInterval": { "type": "number", "description": "Auto-refresh interval in ms; without it auto-refresh starts switched off" },
+            "refreshInterval": { "type": "number", "enum": [10000, 30000, 60000, 300000, 600000], "description": "Auto-refresh interval in ms, one of the intervals the refresh control offers; without it auto-refresh starts switched off" },
             "rows": { "type": "number", "default": 12 },
             "columns": { "type": "number", "default": 12 },
             "gridGap": { "type": "number", "default": 8 },

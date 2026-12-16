@@ -236,7 +236,7 @@ CSS Grid-based dashboard with draggable/resizable widgets.
 | `options.subtitle` | `string` | — | Line under the title (template) |
 | `options.height` | `string` | — | Container height |
 | `options.enableRefresh` | `boolean` | `false` | Refresh control in the title row: refresh now, Auto-refresh switch, interval |
-| `options.refreshInterval` | `number` | — | Auto-refresh interval (ms); without it auto-refresh starts switched off |
+| `options.refreshInterval` | `number` | — | Auto-refresh interval (ms): `10000`, `30000`, `60000`, `300000` or `600000`, the intervals the control offers; without it auto-refresh starts switched off |
 | `onRefresh` | `action[]` | — | Actions of a refresh: `refresh` signals of the components to read again. A hidden browser tab skips its ticks and refreshes once when shown |
 
 **Children:** `dashboard-widget` components only. Saved layouts merge sparse YAML-widget overrides, removed-widget markers, and user-added widget entries back onto YAML defaults.

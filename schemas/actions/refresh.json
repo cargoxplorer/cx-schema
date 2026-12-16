@@ -12,7 +12,7 @@
       "type": "object",
       "description": "How the target refreshes",
       "properties": {
-        "skipIfLoading": { "type": "boolean", "description": "datasource: ignore the signal while the previous request is still running" },
+        "skipIfLoading": { "type": "boolean", "description": "datasource, widget: ignore the signal while the previous request is still running" },
         "highlightNew": { "type": "boolean", "description": "dataGrid: highlight rows that appeared with this refresh" },
         "highlightUpdated": { "type": "boolean", "description": "dataGrid: highlight rows that changed with this refresh" },
         "highlightForRefreshes": { "type": "number", "description": "dataGrid: for how many refreshes a row stays highlighted" },
