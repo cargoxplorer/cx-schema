@@ -19,9 +19,15 @@
           "description": "Components in the title row, right of the title and before the menu (e.g. the dashboard filters); they get the same context and variables as the widgets",
           "items": { "$ref": "../schemas.json#/definitions/component" }
         },
+        "onRefresh": {
+          "$ref": "../schemas.json#/definitions/actionsList",
+          "description": "Actions of a refresh, usually refresh signals of the components to read again; run by the refresh control (options.enableRefresh)"
+        },
         "options": {
           "type": "object",
           "properties": {
+            "enableRefresh": { "type": "boolean", "default": false, "description": "Show the refresh control (refresh now, auto-refresh switch, interval) in the title row" },
+            "refreshInterval": { "type": "number", "enum": [10000, 30000, 60000, 300000, 600000], "description": "Auto-refresh interval in ms, one of the intervals the refresh control offers; without it auto-refresh starts switched off" },
             "rows": { "type": "number", "default": 12 },
             "columns": { "type": "number", "default": 12 },
             "gridGap": { "type": "number", "default": 8 },

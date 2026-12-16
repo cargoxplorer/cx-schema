@@ -235,6 +235,9 @@ CSS Grid-based dashboard with draggable/resizable widgets.
 | `options.title` | `string` | — | Dashboard title |
 | `options.subtitle` | `string` | — | Line under the title (template) |
 | `options.height` | `string` | — | Container height |
+| `options.enableRefresh` | `boolean` | `false` | Refresh control in the title row: refresh now, Auto-refresh switch, interval |
+| `options.refreshInterval` | `number` | — | Auto-refresh interval (ms): `10000`, `30000`, `60000`, `300000` or `600000`, the intervals the control offers; without it auto-refresh starts switched off |
+| `onRefresh` | `action[]` | — | Actions of a refresh: `refresh` signals of the components to read again. A hidden browser tab skips its ticks and refreshes once when shown |
 
 **Children:** `dashboard-widget` components only. Saved layouts merge sparse YAML-widget overrides, removed-widget markers, and user-added widget entries back onto YAML defaults.
 
@@ -327,7 +330,7 @@ Data-driven widget that delegates to sub-components by type.
 | `initialValues` | `object` | Data loading config (like form) |
 | `queries` | `object` | Named GraphQL queries |
 | `data` | `object` | Static data |
-| `refreshHandler` | `string` | Refresh handler |
+| `refreshHandler` | `string` | Signal that reads the queries again; the old figures stay meanwhile. The widget's own name is not a signal |
 
 **Events:** `onLoading`, `onSuccess` (data: `loadedData`), `onError` (data: `error`)
 
@@ -493,6 +496,7 @@ CSS Grid-based timeline with swim lanes, drill-down, and virtual scrolling.
 | `view` | `day \| week \| month \| year` | `week` | Time view |
 | `startDate` / `endDate` | `string` | — | Date range |
 | `eventSources` | `EventSource[]` | — | Event data sources |
+| `refreshHandler` | `string` | — | Signal that reads the events again, past the cache; events and period stay on screen meanwhile |
 | `eventSources[].query.name` | `string` | `query1`, `query2`... | Source name, used as key in `summaryComponent` `dataSources` |
 | `eventTemplate` | `ComponentProps` | — | Custom event template |
 | `summaryComponent` | `ComponentProps` | — | Custom component rendered per column in the summary row. Replaces numeric totals when set. |

@@ -7,6 +7,18 @@
       "type": "string",
       "description": "Component or data source to refresh",
       "x-examples": ["calendars", "calendarAvailability", "chargesGrid", "users", "routeLegsGrid"]
+    },
+    "options": {
+      "type": "object",
+      "description": "How the target refreshes",
+      "properties": {
+        "skipIfLoading": { "type": "boolean", "description": "datasource, widget: ignore the signal while the previous request is still running" },
+        "highlightNew": { "type": "boolean", "description": "dataGrid: highlight rows that appeared with this refresh" },
+        "highlightUpdated": { "type": "boolean", "description": "dataGrid: highlight rows that changed with this refresh" },
+        "highlightForRefreshes": { "type": "number", "description": "dataGrid: for how many refreshes a row stays highlighted" },
+        "clearSelection": { "type": "boolean", "description": "dataGrid: clear the selected rows" }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false
