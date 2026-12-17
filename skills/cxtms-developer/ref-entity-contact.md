@@ -207,3 +207,5 @@ inputs:
 - `Contact.customValues` — contact-level custom fields
 - `ContactAddress.customValues` — address-level custom fields
 - `ContactPaymentMethod.customValues` — payment method custom fields
+
+For card payment methods, `customValues.customerVault` is reserved for the AMS payment-provider integration. It contains the provider vault identifier and cannot be set or overwritten through ordinary custom-value updates. Treat it as read-only in modules, workflows, and API payloads.
