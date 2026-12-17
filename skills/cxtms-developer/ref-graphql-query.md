@@ -608,3 +608,6 @@ query {
   }
 }
 ```
+# Organization user invite resend
+
+Use `resendOrganizationUserInvite(organizationId: Int!, userEmployeeId: Int!)` to send an active, non-system organization user a new welcome email and set-password link. The caller needs `OrganizationUser/Update` API access plus Manage Users permission. A successful resend invalidates earlier set-password links and returns the updated `organizationUser` projection.

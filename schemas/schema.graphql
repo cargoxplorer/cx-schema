@@ -1531,6 +1531,10 @@ type MarkAllNotificationsReadPayload {
 }
 
 type Mutation {
+  resendOrganizationUserInvite(
+    organizationId: Int!
+    userEmployeeId: Int!
+  ): organizationUser @cost(weight: "10")
   markNotificationRead(input: MarkNotificationReadInput!): MarkNotificationReadPayload!
   markAllNotificationsRead(input: MarkAllNotificationsReadInput!): MarkAllNotificationsReadPayload!
   createWorkflow(input: CreateWorkflowInput!): CreateWorkflowPayload!
@@ -10878,6 +10882,37 @@ extend type Query {
   quickSearch(organizationId: Int!, query: String!, entityNames: [String!], take: Int! = 5): QuickSearchResult!
   quickSearchEntities(organizationId: Int!): [QuickSearchEntity!]!
   agentSessionAttachments(skip: Int, take: Int, organizationId: Int!, agentSessionId: UUID, contentKind: AttachmentContentKind): AgentSessionAttachmentsCollectionSegment @cost(weight: "10")
+}
+
+type organizationUser {
+  userEmployeeId: Int!
+  created: DateTime!
+  createdBy: String!
+  employeeContactId: Int!
+  lastModified: DateTime!
+  lastModifiedBy: String!
+  organizationId: Int!
+  userId: String!
+  user: user!
+  employee: contact!
+  visibleTransactions: VisibleTransactions!
+  userGroups: [userGroup!]!
+  contactFirstName: String
+  contactLastName: String
+  contactName: String
+  contactEmailAddress: String
+  contactPhoneNumber: String
+  contactMobilePhoneNumber: String
+  contactAccountNumber: String
+  contactWebsite: String
+  contactFaxNumber: String
+  divisionId: Int!
+  additionalDivisionIds: [Int!]
+  userName: String
+  isInactive: Boolean!
+  userIsInactive: Boolean!
+  updatedUser: user!
+  createdUser: user!
 }
 
 type QuickSearchResult {
