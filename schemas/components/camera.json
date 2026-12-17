@@ -40,10 +40,10 @@
           "properties": {
             "recognize": {
               "type": "array",
-              "items": { "type": "string", "enum": ["barcode", "vin", "container"] },
+              "items": { "type": "string", "enum": ["barcode", "vin", "container", "chassis"] },
               "uniqueItems": true,
               "default": ["barcode"],
-              "description": "Mobile recognition modes. VIN and container use native OCR with checksum validation."
+              "description": "Mobile recognition modes. VIN and container use native OCR with checksum validation. container reads U/J marks only; chassis reads Z marks (owner code + Z + 6 digits, optional ISO 6346 check digit) and its onScan result carries checkDigitValid."
             },
             "autoCapture": {
               "type": "boolean",
