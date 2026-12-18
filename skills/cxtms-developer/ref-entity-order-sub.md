@@ -27,6 +27,13 @@ Represents a party role (Shipper, Consignee, Carrier, etc.) on an order.
 | `isDeleted` | `bool?` | Soft delete |
 | `customValues` | `Dictionary` | jsonb |
 
+### Dynamic updates
+
+`orderIds` is a writable relationship field for dynamic TrackingEvent updates. Supplying
+it replaces the complete set of linked orders; `[]` or `null` unlinks all orders. Each
+non-empty ID must resolve to an Order in the same organization or the update fails with
+a not-found error.
+
 ### Navigation
 
 | Field | Type |
