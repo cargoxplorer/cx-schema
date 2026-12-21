@@ -261,6 +261,8 @@ When `rootEntityName` is set in datagrid options, the component fetches entity f
 | `isCustomField: true` | top-level | Marks as custom field |
 | `priority: <int>` | top-level | Resolves duplicate field definitions across app modules; highest active priority wins |
 
+**Filter operators:** A `field` filter with `type: select` exposes **Is**, **Is not**, **Is empty**, and **Is not empty** only when `options.allowMultiple: true`. Custom filter components expose the same common operators. Single selects, checkbox/boolean fields, and dates do not show an operator switch. Set `options.allowOperator: false` to disable operators and preserve prefix matching, or `options.defaultOperator` to select the initial operator.
+
 **Visibility rules:**
 
 - Do **not** use `fieldType: select` for new entity fields. It is a legacy pattern that requires `props.showAs` to appear in the column picker and causes rendering conflicts on editable columns (see pitfalls below). Use the appropriate non-select fieldType instead (`text`, `number`, `date`, `enhanced-rangedatetime`, `checkbox`, etc.). All non-select types appear in the picker without needing `showAs`.
