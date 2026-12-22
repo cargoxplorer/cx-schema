@@ -385,6 +385,8 @@ For `type: select`, the web renderer forwards the parsed `disabled` value to the
 **Restricted time windows:** On `datetime` and `time` fields, set both `options.minTime` and `options.maxTime` as `HH:mm` strings (for example, `06:00` and `18:00`). The web picker hides times outside the range and rejects out-of-range typed values. If only one bound is supplied, no range is applied.
 
 **Enhanced rangedatetime filter behavior:** `more_than` emits bracketed Lucene ranges such as `field:[* TO NOW-7DAYS]`; boolean/number falsy values (`false`, `0`) are preserved as real filter values; and switching away from Empty/Not Empty clears the previous `NULL` term instead of latching it.
+
+Enhanced rangedatetime also supports local calendar modes: `currentWeek`, `currentMonth`, `currentQuarter`, `currentYear`, `lastWeek`, `lastMonth`, `lastQuarter`, and `lastYear`. Calendar modes appear only when listed in `modes`; weeks start Sunday. `modes` entries may be objects such as `{ mode: within, amount: 30, unit: days, label: Last 30 Days }`. Set `display: list` for a one-click list in YAML order and `isClearable: false` to require a selection. In templates, `{{ period value }}` returns `{ from, to, start, end, range, label }` for bounded periods and `null` for `more_than`, `empty`, and `not_empty`.
 | `time` | Time picker |
 | `select` | Dropdown select from `items[]` |
 | `select-async` | Async search select (GraphQL-backed) |
