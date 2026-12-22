@@ -142,9 +142,10 @@ Container Commodity (parent)
 - Child → parent: `containerCommodity` navigation
 - When `weightByTotal=true`, weight is computed as sum of children
 - Changing warehouse location on parent cascades to children
-- Changing commodity status on parent cascades to children
+- Changing commodity status on a parent cascades to children by default. For `updateCommodity`, set `cascadeStatusToChildren: false` when a container's rolled-up status must leave its contents unchanged.
 - Deleting parent cascades to children
 - `updateCommodity` can optionally cascade `customValues` to direct children (`cascadeToChildren`) or promote markers to the parent once all direct siblings have those keys (`promoteParentWhenAllChildren`)
+- `updateCommodity` accepts `cascadeStatusToChildren` (default `true`); set it to `false` to update a container status without overwriting child statuses
 
 ## CommodityTrackingNumber Sub-Entity
 

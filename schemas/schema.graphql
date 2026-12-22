@@ -8611,6 +8611,9 @@ input UpdateCommodityInput {
   organizationId: Int!
   commodityId: Int!
   values: MapOfObject
+  cascadeToChildren: Boolean! = false
+  promoteParentWhenAllChildren: Boolean! = false
+  cascadeStatusToChildren: Boolean! = true
 }
 
 input UpdateCommodityStatusInput {
