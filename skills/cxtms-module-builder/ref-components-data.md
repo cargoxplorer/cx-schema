@@ -377,6 +377,21 @@ children:
         props: { value: "{{ lineItem.name }} x{{ lineItem.quantity }}" }
 ```
 
+A query entry is `query` (the main schema), `queryAnalytics` (the organization's analytics models, built by `Analytics/Model@1`) or `workflow`. `queryAnalytics` takes `command`, `path` and `variables`, works on web only, and reads only models built with `expose: true` that the user may list (`API/AnalyticsModel/<model>/List`):
+
+```yaml
+queries:
+  - name: trend
+    queryAnalytics:
+      path: backlogDaily
+      command: |
+        query($filter: String!) {
+          backlogDaily(filter: $filter, orderBy: "snapshot_date") { items { snapshotDate storeId } }
+        }
+      variables:
+        filter: "snapshot_date:[2026-12-01 TO *]"
+```
+
 ---
 
 ## script

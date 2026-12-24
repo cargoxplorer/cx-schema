@@ -57,7 +57,7 @@ Order, Commodity, AccountingTransaction, Workflow, OrganizationConfig, Contact, 
 
 ### Entity Types (required for specific entities)
 
-**Order** requires type: Brokerage, ParcelShipment, Quote, WarehouseReceipt, AirShipmentOrder, OceanShipmentOrder, LoadOrder, DeliveryOrder
+**Order** requires type: Brokerage, ParcelShipment, Quote, WarehouseReceipt, AirShipmentOrder, OceanShipmentOrder, LoadOrder, DeliveryOrder, ExportOrder
 **AccountingTransaction** requires type: Invoice, Bill, CreditMemo
 **Contact** requires type: Customer, Carrier, Vendor, Driver, Employee
 

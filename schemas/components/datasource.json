@@ -88,6 +88,32 @@
                   }
                 }
               },
+              "queryAnalytics": {
+                "type": "object",
+                "description": "Web: GraphQL query against the organization's analytics models (Analytics/Model@1) instead of the main schema",
+                "properties": {
+                  "command": {
+                    "type": "string",
+                    "description": "GraphQL query string; each exposed model is a root field",
+                    "x-example": "query($filter: String!) { backlogDaily(filter: $filter) { items { snapshotDate storeId } } }"
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "Path to extract data from query result",
+                    "x-example": "backlogDaily"
+                  },
+                  "variables": {
+                    "type": "object",
+                    "description": "Query variables with template expressions",
+                    "additionalProperties": true,
+                    "x-example": {
+                      "filter": "snapshot_date:[{{ fromDate }} TO *]"
+                    }
+                  }
+                },
+                "required": ["command"],
+                "additionalProperties": false
+              },
               "workflow": {
                 "type": "object",
                 "description": "Workflow execution configuration",
@@ -113,6 +139,9 @@
             "oneOf": [
               {
                 "required": ["name", "query"]
+              },
+              {
+                "required": ["name", "queryAnalytics"]
               },
               {
                 "required": ["name", "workflow"]
