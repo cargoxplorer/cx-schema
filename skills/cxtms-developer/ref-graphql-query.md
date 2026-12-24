@@ -1,5 +1,11 @@
 # GraphQL Query Reference
 
+## Current-user account deletion
+
+- Query `deleteMyAccountRequiresAppleSignIn` immediately before attempting deletion.
+- Call `deleteMyAccount(input: DeleteMyAccountInput!)`; when the query returned `true`, supply a fresh Apple `idToken` and `authorizationCode` in `input.appleSignIn`.
+- The mutation is refused while the user belongs to any organization. Success anonymizes and deactivates the retained user record.
+
 ## CLI Query Command
 
 ```bash

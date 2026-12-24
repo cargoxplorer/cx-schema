@@ -1121,6 +1121,21 @@ type DeleteUserGroupRolePayload {
   query: Query!
 }
 
+input AppleSignInInput {
+  idToken: String!
+  authorizationCode: String!
+}
+
+input DeleteMyAccountInput {
+  "The sign-in asked for by deleteMyAccountRequiresAppleSignIn."
+  appleSignIn: AppleSignInInput
+}
+
+type DeleteMyAccountPayload {
+  boolean: Boolean
+  query: Query!
+}
+
 type DeleteUserPayload {
   deleteResult: DeleteResult
   query: Query!
@@ -1562,6 +1577,8 @@ type Mutation {
     input: ChangePasswordUserInput!
   ): ChangePasswordUserPayload! @cost(weight: "10")
   deleteUser(input: DeleteUserInput!): DeleteUserPayload! @cost(weight: "10")
+  "Deletes the account of the current user. Refused while the user belongs to an organization."
+  deleteMyAccount(input: DeleteMyAccountInput!): DeleteMyAccountPayload! @cost(weight: "10")
   createUserSetting(input: CreateUserSettingInput!): CreateUserSettingPayload!
     @cost(weight: "10")
   updateUserSetting(input: UpdateUserSettingInput!): UpdateUserSettingPayload!
@@ -2291,6 +2308,8 @@ type Query {
     )
     @cost(weight: "10")
   currentUser: user @cost(weight: "10")
+  "Whether the current user has to sign in with Apple once more to delete the account: deleteMyAccount then ends the Apple authorization too."
+  deleteMyAccountRequiresAppleSignIn: Boolean! @cost(weight: "10")
   permissions(organizationId: Int!): [AppPermissionGqlDto]! @cost(weight: "10")
   userContact(organizationId: Int!): contact @cost(weight: "10")
   userSetting(organizationId: Int!, userSettingId: Int!): userSetting
