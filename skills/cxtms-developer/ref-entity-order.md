@@ -247,12 +247,17 @@ it instead). API permissions: `API/StatusReason/Create|Update|Delete|List|Get`.
 **Applied reasons** (`order.statusReasons`, `commodity.statusReasons`, `job.statusReasons`): set them with the
 `statusReasons` field of the update (GraphQL `updateOrder` / `updateCommodity` / `updateJob`, tasks
 `Order/Update@1|@2`, `Commodity/Update@1|@2`, `Job/Update@1`). The list replaces the applied set; `[]` removes all.
-Items: a reason id, a reason code, or `{ statusReasonId | code, notes }`.
+Items: a reason id, a reason code, or `{ statusReasonId | code, notes, customValues }`. Applied reason rows expose
+`customValues` alongside `statusReasonId`, `notes`, and `reason`. Submitted custom values are merged into the stored
+object; omit them or send `{}` to preserve existing values, and send `"$delete"` for a key to remove it. Non-object
+`customValues` are rejected.
 
 - Every reason must belong to the record's status after the same update (the status change of the update, including
   `orderStatusName` / `commodityStatusName`, is applied first). A new reason must be active.
 - Changing the status clears the applied reasons, on every path (screens, workflows, Flow).
 - A reason-only change does not touch `lastOrderStatusModified`.
+- Changing only an applied reason's custom values fires `StatusReasonChanged` but does not add a duplicate status
+  history row. Resending the same values fires nothing.
 
 **Status history** (`order.statusHistory`, `commodity.statusHistory`, `job.statusHistory`; root lists
 `orderStatusHistories`, `commodityStatusHistories`, `jobStatusHistories` with `filter` such as `orderId:100`, newest

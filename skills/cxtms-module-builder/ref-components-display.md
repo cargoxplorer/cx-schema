@@ -420,6 +420,12 @@ Contact-address custom values can use the same override pattern, for example `cu
 
 Alternative: disable sorting with `allowOrderBy: false` in column props.
 
+For a DataGrid backed by `options.items`, sorting is performed locally across the full row set before pagination.
+Numbers sort numerically, ISO dates by time, text naturally, and missing values last in both directions. The grid
+uses `orderByProperty` when present; otherwise it maps the column name to its row accessor. Rows matching
+`options.fixedRowCondition` keep their positions (for example, a total row) while other rows are sorted. Query-backed
+grids continue to send ordering to the server.
+
 ### Hidden Query Dependencies
 
 Use column-level `subQueries` when a column renderer, action, conditional style, or export needs related GraphQL fields that should not appear as visible columns. The runtime appends these paths to the query selection and preserves them when users add the column in view settings.
