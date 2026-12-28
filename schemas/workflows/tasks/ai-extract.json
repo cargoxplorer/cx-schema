@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AI/Extract Workflow Task",
+  "description": "Extract a schema-validated JSON object from an organization-owned JPG or PNG upload",
+  "type": "object",
+  "required": ["task", "inputs"],
+  "properties": {
+    "task": { "type": "string", "pattern": "^AI/Extract(?:@1)?$" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "continueOnError": { "type": "boolean" },
+    "inputs": {
+      "type": "object",
+      "required": ["file", "instructions", "schema"],
+      "properties": {
+        "file": { "type": "string", "description": "fileUrl of a JPG or PNG upload owned by the workflow organization" },
+        "instructions": { "type": "string", "minLength": 1, "description": "Extraction instructions (server-configured maximum, 4000 by default)" },
+        "schema": { "type": "object", "description": "Restricted JSON Schema whose root type must be object" },
+        "timeout": { "type": "integer", "minimum": 1, "maximum": 100, "description": "Model timeout in seconds" }
+      },
+      "additionalProperties": false
+    },
+    "outputs": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+  },
+  "additionalProperties": true
+}

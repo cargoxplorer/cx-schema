@@ -347,6 +347,7 @@ Implicit variable: `iteration` (zero-based).
 | Accounting | AccountingTransaction, Payment, Number/Generate, SequenceNumber | `!cat skills/cxtms-workflow-builder/ref-accounting.md` |
 | Other | User, Auth, Caching, X12/Parse, EDIFACT, Flow/Transition, Notes, AppModule, ActionEvent | `!cat skills/cxtms-workflow-builder/ref-other.md` |
 | Browser Automation | Browser/Run | `!cat skills/cxtms-workflow-builder/ref-browser.md` |
+| AI | AI/Extract | `!cat skills/cxtms-workflow-builder/ref-ai.md` |
 
 ## Entity Field Reference (cxtms-developer)
 

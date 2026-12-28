@@ -109,6 +109,23 @@ filter: "customValues.fieldName:\"exact match\""
 filter: "customValues.fieldName:NULL"
 ```
 
+An equality term on a custom value is encoded as JSON before it is compared, so a value with a quote, a backslash, or a tab is matched as it was typed instead of failing the query with a PostgreSQL `22P02` error.
+
+- Text is encoded as a JSON string.
+- A term that is a valid JSON number is matched as a number **and** as a string: `customValues.code:123` finds a stored `123` and a stored `"123"`.
+- A term that reads as a number but is not valid JSON is matched as text only: `customValues.code:0123` matches the string `0123`, not the number `123`. The same holds for `1,234`.
+- Numbers are read with the invariant culture, so `customValues.code:1.5` finds stored numbers whatever the server's locale.
+- `true` and `false` are matched as a JSON boolean and as a string.
+- A field whose name ends with `Ids` holds a list. A term with text is split on commas and each item encoded, so `customValues.tagIds:abc,def` matches a list holding `abc` and `def`. A term that is already a JSON array is used as it is: `customValues.tagIds:1,2` matches `[1,2]`.
+- Wildcard, prefix, suffix, and proximity searches use a text comparison on the extracted value and are not affected by this encoding.
+
+```
+filter: "customValues.code:abc"          # {"code": "abc"}
+filter: "customValues.code:0123"         # {"code": "0123"} — the string, not the number
+filter: "customValues.code:123"          # {"code": 123} and {"code": "123"}
+filter: "customValues.tagIds:abc,def"    # {"tagIds": ["abc","def"]}
+```
+
 ### CustomValue join expressions
 
 When a custom value stores a foreign key to a supported entity, use `customValues.key->entity.property` to filter by a property on the joined row. Supported join aliases include `contact`, `order`, `modeOfTransportation`, `country`, `terminal`, `contactAddress`, `port`, and `vessel`. Vessel keys are integer `VesselId` values.

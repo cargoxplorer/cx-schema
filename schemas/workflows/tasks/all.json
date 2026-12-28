@@ -5,6 +5,9 @@
   "type": "object",
   "anyOf": [
     {
+      "$ref": "ai-extract.json"
+    },
+    {
       "$ref": "browser-run.json"
     },
     {
