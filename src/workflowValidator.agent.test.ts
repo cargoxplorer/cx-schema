@@ -115,6 +115,22 @@ activities:
     expect(result.errors.some(e => /contextWindow/.test(e.path))).toBe(true);
   });
 
+  it('accepts a valid model.maxOutputTokens', async () => {
+    const result = await validate(base.replace(
+      'agent:\n  instructions: "Triage the order."',
+      'agent:\n  instructions: "Triage the order."\n  model:\n    name: "claude-sonnet-4-5"\n    maxOutputTokens: 16384'
+    ));
+    expect(result.errors).toEqual([]);
+  });
+
+  it('rejects a non-positive model.maxOutputTokens', async () => {
+    const result = await validate(base.replace(
+      'agent:\n  instructions: "Triage the order."',
+      'agent:\n  instructions: "Triage the order."\n  model:\n    maxOutputTokens: 0'
+    ));
+    expect(result.errors.some(e => /maxOutputTokens/.test(e.path))).toBe(true);
+  });
+
   it('accepts legacy workflow types EmailTemplate and Webhook', async () => {
     const legacyBase = (type: string) => `
 workflow:

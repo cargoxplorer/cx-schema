@@ -477,6 +477,7 @@ Typography text display with template interpolation.
 | `labelPosition` | `top \| left` | `top` | Label placement |
 | `labelColor` | `string` | `text.secondary` | MUI color for label |
 | `labelWidth` | `string \| number` | `auto` | Minimum label width when `labelPosition: left` |
+| `fontSize` | `string \| number` | — | Explicit font size — **mobile only** (see below). The web renderer sizes text from `type` and `options.className`. |
 | `stopPropagation` | `boolean` | — | Stop click propagation |
 
 **Events:** `onClick`
@@ -499,6 +500,21 @@ Typography text display with template interpolation.
     type: span
     color: text.secondary
 ```
+
+**Font size (`fontSize`, mobile only).** `fontSize` overrides the size the `type` gives. It accepts a
+size step of the font (`"$6"`), a size in px (`18`, `"18"`, `"18px"`), or a size in rem (`"1.125rem"`,
+converted to px). A px size also gets a line height of 1.35× the size; a size step carries the font's
+own line height. Anything else is ignored and the text keeps the size its `type` gives.
+
+```yaml
+- component: text
+  name: totalWeight
+  props:
+    value: "Total weight"
+    fontSize: "$6"
+```
+
+Set it only when the same YAML must carry an explicit size on mobile — on web it has no effect.
 
 ---
 

@@ -31,7 +31,8 @@
         "fromConfig": { "type": "string", "description": "Organization config name holding provider, model, apiKey, endpoint. Default ai.default." },
         "name": { "type": "string", "description": "Overrides the config's model name." },
         "temperature": { "type": "number", "minimum": 0, "maximum": 2 },
-        "contextWindow": { "type": "integer", "minimum": 1, "description": "The model's context window in tokens. Needed when this agent overrides the model name via model.name: the organization config's window describes the config's model, not this one. Defaults to 256000 when neither the agent nor the resolved model configuration declares one." }
+        "contextWindow": { "type": "integer", "minimum": 1, "description": "The model's context window in tokens. Needed when this agent overrides the model name via model.name: the organization config's window describes the config's model, not this one. Defaults to 256000 when neither the agent nor the resolved model configuration declares one." },
+        "maxOutputTokens": { "type": "integer", "minimum": 1, "description": "The most tokens the model may write in one turn, its reasoning included. Unset keeps the provider's default (8192 for Anthropic calls), which a reasoning model can spend on reasoning alone and return no answer." }
       },
       "additionalProperties": false
     },

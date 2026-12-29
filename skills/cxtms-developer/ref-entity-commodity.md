@@ -146,6 +146,8 @@ Container Commodity (parent)
 - Deleting parent cascades to children
 - `updateCommodity` can optionally cascade `customValues` to direct children (`cascadeToChildren`) or promote markers to the parent once all direct siblings have those keys (`promoteParentWhenAllChildren`)
 
+**Container cycles are refused.** A commodity cannot be placed inside itself, directly or through a chain of containers. Saving a `containerCommodityId` that would close a loop is rejected with a validation error (`Commodity {id} cannot be placed into its own contents.`), so a cycle is never stored. The totals refresh (`RefreshWeightTotal`, `RefreshValueTotal`) stop at a commodity they have already visited, so even a stored cycle could not make the API loop.
+
 ## CommodityTrackingNumber Sub-Entity
 
 | Field | Type | Notes |

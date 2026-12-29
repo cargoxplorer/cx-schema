@@ -476,6 +476,30 @@ permissions:                                # Array
   - "ModuleName/Update"
 ```
 
+A module declares **two** kinds of permission name, and a role needs both: the UI name, which decides
+what a screen renders, and the API name, which the server checks on the call behind it. A UI name does
+not grant an API name.
+
+```yaml
+permissions:
+  - name: "System/Contact/Store/Create"      # UI name — free-form
+    displayName: { en-US: "Create Stores" }
+    roles: ["Administrator"]
+  - name: "API/Contact/Store/Create"          # API name — API/<Entity>[/<Subtype>]/<Action>
+    displayName: { en-US: "API: Create Stores" }
+    roles: ["Administrator"]
+```
+
+API names are `API/<Entity>[/<Subtype>]/<Action>`, compared case-insensitively. `Entity` is the
+singular entity name (`Contact`, `Order`, `Commodity`); `Subtype` is the record's type on writes to
+the entities that have one; `Action` is `Create`, `Update`, `Delete`, `Read`, `List`, `Get` or
+`Execute`. `API/<Entity>/*` grants `List` and `Get` together.
+
+One read takes a subtype: `API/OrganizationConfig/<configName>/Get` opens a single organization
+setting — `API/OrganizationConfig/apps.storeVista.labels/Get` opens that setting only, where
+`API/OrganizationConfig/Get` opens every setting of the organization. Grant the specific one when a
+role should read one setting.
+
 ### Async Select Component Pattern
 
 Reusable select components (e.g., `Countries/Select`, `Ports/Select`) follow this structure:
@@ -653,6 +677,28 @@ Route `props.title` and root component `displayName` may be template expressions
 ## Screen route variables
 
 Matched route parameters are raw strings and are available on the component's first render, including when a cached component definition mounts. Query-string values that look numeric are converted to numbers. When names collide, the matched route parameter wins over the query string. Screen variables also include `organizationId`, `locale`, and `currentUser`.
+
+### `currentUser`
+
+`currentUser` carries the signed-in user: `id`, `email`, `userName`, `firstName`, `lastName`, `fullName`, and `permissions` (the names the user holds). It also carries `organizationContact` — the contact that belongs to the organization:
+
+| Path | Type | Description |
+|---|---|---|
+| `currentUser.organizationContact.contactId` | number | The id of the organization's contact. |
+| `currentUser.organizationContact.divisionId` | number | Its division. |
+| `currentUser.organizationContact.parentContactId` | number | The id of the parent contact, when it has one. |
+| `currentUser.organizationContact.parentContact.contactType` | string | The parent contact's type — `Customer`, `Store`, `Vendor`, `Carrier`, `Driver`, `Employee`, `SalesPerson`, `PoolPoint`, `ForwardingAgent`, `FactoringCompany`, `DistributionCenter`, `Contact` or `Lead`. |
+
+The parent contact tells a module *which* organization the user belongs to — a customer, a store, a carrier — without a second query:
+
+```yaml
+- component: text
+  name: accountType
+  props:
+    value: "{{ currentUser.organizationContact.parentContact.contactType }}"
+```
+
+The parent fields are read on web; the mobile renderer does not expose them yet.
 
 ## AI Assistant context
 
