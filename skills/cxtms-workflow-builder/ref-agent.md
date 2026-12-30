@@ -13,6 +13,7 @@
 - Built-in tools (`tools[].builtin`): `data.query`, `data.schema`, `data.type`, `file.create`
 - Producing files: `file.create`, captured workflow-tool files, where they appear
 - History compression
+- Empty answers: when a turn comes back with no text, and what `model.maxOutputTokens` does
 - Files in chat: what the model receives, and the model config's `supportsFiles` flag
 - Session ownership and live events
 - Triggers: synchronous execution and lock behavior for trigger-bound agents
@@ -70,6 +71,7 @@ inputs: [...]                               # Becomes the agent's first message
 | `model.name` | string | — | Overrides the config's model name for this workflow only. |
 | `model.temperature` | number (`0`–`2`) | — | Sampling temperature. |
 | `model.contextWindow` | integer (`>= 1`) | `256000` when unset | The model's context window in tokens, used to decide when history is compressed (see [History compression](#history-compression)). Set it when `model.name` overrides the config's model — the organization config's own `contextWindow` (if any) describes *its* model, not the override. Falls back to the resolved model config's window, then to the runtime default of 256,000 tokens. |
+| `model.maxOutputTokens` | integer (`>= 1`) | provider default | The most tokens the model may write in one turn, its reasoning included. Unset keeps the provider's default. Raise it for reasoning models that spend the limit on reasoning and leave no room for the answer (see [Empty answers](#empty-answers)). |
 | `session` | object | — | Session behavior. `additionalProperties: false`. |
 | `session.type` | string, enum `task` \| `chat` | `task` | Documentation only — **this field has no runtime effect.** The caller decides the actual session type: a workflow run (direct invocation, a trigger, another workflow calling this one as a tool) always runs a `task` session; a conversation held over the Responses API (`POST .../ai/responses`) always runs a `chat` session. See [Sessions](#sessions-how-an-agent-is-invoked). |
 | `session.maxTurns` | integer (`1`–`100`) | `20` | Maximum agent turns before the session is forced to end. |
@@ -412,6 +414,22 @@ Each chat turn adds to a growing conversation history, bounded by the model's co
 - On the client side, the internal Responses route announces a compression with a `response.tms.history_compressed` stream event; the transcript (GraphQL) always shows the `summary` message and a `usage` entry with `kind: "summary"`, on both routes.
 - If an agent frequently needs long conversations against a small model, either raise `model.contextWindow` to match the model actually in use (see the property table above) or keep `agent.instructions` terse so more of the window is available for turns.
 
+## Empty Answers
+
+A chat turn that comes back with nothing to show — no text and no tool call — is not an answer. It usually means a reasoning model spent its whole output limit on reasoning and had no room left to write. The runtime does not store such a turn and does not send it back to the model.
+
+- The same turn is asked for again, up to **twice**. After the third empty answer the session **fails** with the reason (`The model reached its output limit before writing an answer.` when the provider reported the output limit, `The model returned an empty answer.` otherwise).
+- The discarded attempts are kept in the session's `retries`, so a failed session shows how many empty answers it took.
+- Empty answers already stored in an old transcript are skipped when a chat is resumed.
+
+The usual fix is `model.maxOutputTokens` — set it high enough that reasoning and answer both fit. Anthropic calls that set no limit at all send 8192 tokens; a reasoning model can spend that on reasoning alone, so raise it for the agent that needs a longer answer:
+
+```yaml
+agent:
+  model:
+    maxOutputTokens: 16000
+```
+
 ## Files in Chat
 
 People can attach files to a chat message in the AI Assistant: up to 5 per message, 25 MB each, of these types:
@@ -499,6 +517,7 @@ When a workflow is exposed as a tool (via another agent's `tools[].workflow`, or
 - **Use `mode: always` for actions a person must confirm every time.** `approval` tools run unattended once a user switches the chat to Auto; `always` tools never do.
 - **Give chat agents `agent.ui`.** A `shortDescription`, an `icon`, a `color` and a few `prompts` make the agent recognizable in the AI Assistant's agent menu and empty state.
 - **Set `model.contextWindow` whenever you set `model.name`.** Otherwise a smaller model than the org default silently gets the 256K default window, and history compression won't kick in until it's already over budget (or a larger model gets compressed too eagerly). See the `model.contextWindow` row above.
+- **Set `model.maxOutputTokens` for reasoning models.** A turn that comes back with no text is retried twice and then fails the session; raising the output limit is the fix. See [Empty answers](#empty-answers).
 - **Set `supportsFiles` on the model config to match the model.** A model that can't read PDFs or images should say so (`"supportsFiles": false`), so the chat refuses those files up front instead of the provider failing the turn. See [Files in chat](#files-in-chat).
 - **Design `agent.result`/`agent.instructions` around whichever session type(s) the agent is actually used in.** A chat-only agent doesn't need `agent.result` (it has no `set_result` tool); a task-only agent should tell the model explicitly to call `set_result` exactly once (the scaffolded template's instructions already do this).
 - **Keep trigger-bound agents fast**, or move them off the triggering request entirely (see [Triggers](#triggers)) — a slow agent session holds the entity's workflow lock for its whole duration.
@@ -514,7 +533,7 @@ These are backend validation codes; `cxtms` validates the same constraints clien
 | `AGT_003` | `executionMode` must be `Sync` | Set `workflow.executionMode: Sync`. |
 | `AGT_004` | `activities` not allowed | Remove the `activities` property — Agent workflows can't have activities. |
 | `AGT_005` | `session.type` must be `task` or `chat` | Set `agent.session.type` to `task` or `chat`. |
-| `AGT_006` | `maxTurns` must be 1–100, `timeout` must be positive, `model.contextWindow` must be positive | Set `agent.session.maxTurns` to a value between 1 and 100, `agent.session.timeout` to a positive number of seconds, and `agent.model.contextWindow` (if set) to a positive number of tokens. |
+| `AGT_006` | `maxTurns` must be 1–100, `timeout` must be positive, `model.contextWindow` and `model.maxOutputTokens` must be positive | Set `agent.session.maxTurns` to a value between 1 and 100, `agent.session.timeout` to a positive number of seconds, and `agent.model.contextWindow` / `agent.model.maxOutputTokens` (if set) to a positive number of tokens. |
 | `AGT_007` | Retired — replaced by `AGT_013` | — |
 | `AGT_008` | `result` must be a JSON Schema with `type: object` | Set `agent.result.type` to `object`. |
 | `AGT_009` | `agents[]` needs exactly one of `agent`/`url`, and `modes` from `task`/`chat` | Give each `agent.agents[]` entry exactly one of `agent` or `url`, and only `task`/`chat` values in `modes`. |

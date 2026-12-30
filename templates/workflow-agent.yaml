@@ -22,6 +22,7 @@ agent:
   model:
     fromConfig: "ai.default"
     # contextWindow: 200000  # set when overriding model.name below: the org config's window describes its own model, not this one
+    # maxOutputTokens: 16000  # raise it for reasoning models, so reasoning and the answer both fit in one turn
   session:
     type: task
     maxTurns: 20

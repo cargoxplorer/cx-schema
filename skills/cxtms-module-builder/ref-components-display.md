@@ -473,6 +473,7 @@ Typography text display with template interpolation.
 | `type` | `h1-h6 \| p \| span \| block` | `span` | HTML element / MUI variant |
 | `color` | `string` | `text` | MUI color |
 | `options` | `object` | — | Additional MUI Typography props |
+| `fontSize` | `string \| number` | — | Explicit size. A Tamagui size step (`"$6"`), a size in px (`18`, `"18px"`), or a size in rem (`"1.125rem"`). Read on mobile; on web use `options.sx.fontSize`. |
 | `label` | `string \| localized \| template` | — | Optional label rendered with the text |
 | `labelPosition` | `top \| left` | `top` | Label placement |
 | `labelColor` | `string` | `text.secondary` | MUI color for label |

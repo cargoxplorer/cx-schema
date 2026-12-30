@@ -654,6 +654,21 @@ Route `props.title` and root component `displayName` may be template expressions
 
 Matched route parameters are raw strings and are available on the component's first render, including when a cached component definition mounts. Query-string values that look numeric are converted to numbers. When names collide, the matched route parameter wins over the query string. Screen variables also include `organizationId`, `locale`, and `currentUser`.
 
+`currentUser` carries the user's organization contact, so a module can branch on the kind of organization the user belongs to:
+
+| Path | Type | Description |
+|---|---|---|
+| `currentUser.organizationContact.contactId` | number | The user's organization contact id. |
+| `currentUser.organizationContact.divisionId` | number | The division the user's organization contact belongs to. |
+| `currentUser.organizationContact.parentContactId` | number | The id of the parent of the user's organization contact, for a contact that sits under another one (a store under a customer, for example). |
+| `currentUser.organizationContact.parentContact.contactType` | string | The contact type of that parent — `Carrier`, `Customer`, `Driver`, `Employee`, `Store`, `Vendor`, and the other contact types. |
+
+```yaml
+component: text
+props:
+  value: "{{ currentUser.organizationContact.parentContact.contactType }}"
+```
+
 ## AI Assistant context
 
 An app component can tell the AI Assistant what the user is looking at. The chat shows it as a context tag, sends the tag's `name` and `data` with every message in the thread, and suggests its `questions`.

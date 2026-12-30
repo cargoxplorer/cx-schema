@@ -140,6 +140,7 @@ Container Commodity (parent)
 
 - Parent → children: `containerCommodities` collection
 - Child → parent: `containerCommodity` navigation
+- The container chain must be acyclic: saving a commodity whose container chain loops back to itself is refused with a validation error. A cycle already stored does not crash the API — the weight and value totals visit each commodity once, so the record can still be edited and repaired.
 - When `weightByTotal=true`, weight is computed as sum of children
 - Changing warehouse location on parent cascades to children
 - Changing commodity status on parent cascades to children
