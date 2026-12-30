@@ -28,7 +28,7 @@ workflow:
 
 entity:                                     # Required for Flow (replaces activities)
   name: <EntityName>
-  type: <EntityType>                        # Required for Order, AccountingTransaction, Contact
+  type: <EntityType>                        # Required for Order, AccountingTransaction, Contact; optional for Case (a case type name)
   includes: [<navigation-paths>]            # Optional
   query: "<graphql-query>"                  # Optional
 
@@ -51,7 +51,9 @@ Flows default to `workflow.executionMode: Async`. Auto-transitions then run as b
 Specifies which entity's lifecycle this flow manages.
 
 ### Valid Entity Names
-Order, Commodity, AccountingTransaction, Workflow, OrganizationConfig, Contact, AppModule, Attachment, OrderCommodity, TrackingEvent, JobOrder, OrderMove, DispatchRoute
+Order, Commodity, AccountingTransaction, Workflow, OrganizationConfig, Contact, AppModule, Attachment, OrderCommodity, TrackingEvent, JobOrder, OrderMove, DispatchRoute, Case
+
+`Case` flows bind states to case statuses by name. A transition goes through the case status pipeline: the applied status reasons are cleared, a status history row is written and `resolvedAt` is set on the first Completed-stage status. `entity.type` is optional and names a case type (`type: "Problem"`); without it the flow covers every case.
 
 `OrderMove` and `DispatchRoute` flows resolve target statuses by name within the current organization. A transition updates `OrderMoveStatusId` or `DispatchRouteStatusId`; assigning the current status is a no-op.
 

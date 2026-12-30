@@ -19,13 +19,14 @@
         "TrackingEvent",
         "JobOrder",
         "OrderMove",
-        "DispatchRoute"
+        "DispatchRoute",
+        "Case"
       ],
       "description": "The entity name whose lifecycle this flow manages"
     },
     "type": {
       "type": "string",
-      "description": "The entity subtype. Required for Order, AccountingTransaction, and Contact entities."
+      "description": "The entity subtype. Required for Order, AccountingTransaction, and Contact entities. Optional for Case: the name of a case type; without it the flow covers every case."
     },
     "includes": {
       "type": "array",
