@@ -23,8 +23,8 @@
     },
     "eventType": {
       "type": "string",
-      "enum": ["Added", "Modified", "Deleted"],
-      "description": "Entity event type (for Entity triggers)"
+      "enum": ["Added", "Modified", "Deleted", "StatusReasonChanged"],
+      "description": "Entity event type (for Entity triggers). StatusReasonChanged: the status reasons of an Order, Commodity, Job or Case changed without a status change; position After only"
     },
     "position": {
       "type": "string",

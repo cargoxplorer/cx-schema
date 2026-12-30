@@ -162,7 +162,7 @@ triggers:
     name: ManualTrigger
   - type: Entity
     entityName: "Order"
-    eventType: Added | Modified | Deleted
+    eventType: Added | Modified | Deleted | StatusReasonChanged   # StatusReasonChanged: Order, Commodity, Job, Case; position After
     position: Before | After
 
 schedules:

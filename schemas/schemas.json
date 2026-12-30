@@ -541,7 +541,7 @@
         "name": { "type": "string" },
         "entityKind": {
           "type": "string",
-          "enum": ["Order", "Contact", "OrderEntity", "AccountingTransaction", "Calendar", "CalendarEvent", "CalendarAvailabilityBlock", "Other", "AuditChangeEntry", "Job", "Commodity"]
+          "enum": ["Order", "Contact", "OrderEntity", "AccountingTransaction", "Calendar", "CalendarEvent", "CalendarAvailabilityBlock", "Other", "AuditChangeEntry", "Job", "Commodity", "Case"]
         },
         "extension": { "type": "boolean", "description": "Whether this entity extends an existing type" },
         "displayName": { "$ref": "#/definitions/localized" },

@@ -1,0 +1,204 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Case Tasks",
+  "description": "Case management: open a case (dedup-aware) and change a case",
+  "type": "object",
+  "properties": {
+    "task": {
+      "type": "string",
+      "enum": [
+        "Case/Create@1",
+        "Case/Update@1"
+      ],
+      "description": "Task type identifier"
+    },
+    "name": {
+      "type": "string",
+      "description": "Step name identifier"
+    },
+    "description": {
+      "type": "string",
+      "description": "Step description"
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "expression": {
+            "type": "string"
+          }
+        },
+        "required": ["expression"]
+      }
+    },
+    "continueOnError": {
+      "type": "boolean"
+    },
+    "inputs": {
+      "type": "object",
+      "description": "Case operation inputs",
+      "properties": {
+        "organizationId": {
+          "type": ["string", "integer"],
+          "description": "Organization ID"
+        },
+        "caseId": {
+          "type": ["string", "integer"],
+          "description": "Case ID (Case/Update)"
+        },
+        "case": {
+          "description": "Case fields. Case/Create needs a title. Case/Update takes only the fields to change.",
+          "oneOf": [
+            {
+              "type": "string",
+              "description": "Expression that resolves to the case fields object"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "description": "Case title (required by Case/Create)"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "caseType": {
+                  "type": "string",
+                  "description": "Case type name; an unknown name fails the task. Alternative: caseTypeId"
+                },
+                "caseTypeId": {
+                  "type": ["string", "integer"]
+                },
+                "priority": {
+                  "type": "string",
+                  "description": "Low, Normal (default), High or Urgent, or an expression"
+                },
+                "queue": {
+                  "type": "string",
+                  "description": "Queue name; an unknown name fails the task. Alternative: caseQueueId"
+                },
+                "caseQueueId": {
+                  "type": ["string", "integer"]
+                },
+                "status": {
+                  "type": "string",
+                  "description": "Case status name. Case/Create defaults to the first status of the Pending stage. A status change clears the applied reasons. Alternative: caseStatusId"
+                },
+                "caseStatusId": {
+                  "type": ["string", "integer"]
+                },
+                "statusReasons": {
+                  "description": "Reasons of the resulting status: reason codes or { code, notes } objects. A code that does not belong to the status fails the task.",
+                  "oneOf": [
+                    { "type": "string" },
+                    {
+                      "type": "array",
+                      "items": {
+                        "oneOf": [
+                          { "type": "string" },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "code": { "type": "string" },
+                              "statusReasonId": { "type": ["string", "integer"] },
+                              "notes": { "type": "string" }
+                            },
+                            "additionalProperties": true
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "employeeId": {
+                  "type": ["string", "integer", "null"],
+                  "description": "Assignee (employee contact). Case/Create defaults to the queue's default assignee"
+                },
+                "dedupKey": {
+                  "type": "string",
+                  "description": "Case/Create only. While a case with this key is open, the task records a case.dedup_hit action event and returns that case instead of creating a new one"
+                },
+                "eventPayload": {
+                  "type": ["object", "string"],
+                  "description": "Case/Create only. Stored with the case.dedup_hit action event on a repeat",
+                  "additionalProperties": true
+                },
+                "links": {
+                  "description": "Case/Create only. Records the case concerns",
+                  "oneOf": [
+                    { "type": "string" },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "linkType": {
+                            "type": "string",
+                            "description": "Order, Contact, AccountingTransaction or Commodity"
+                          },
+                          "entityId": { "type": ["string", "integer"] }
+                        },
+                        "required": ["linkType", "entityId"]
+                      }
+                    }
+                  ]
+                },
+                "orderId": {
+                  "type": ["string", "integer"],
+                  "description": "Case/Create only. Shortcut for a link to an order"
+                },
+                "contactId": {
+                  "type": ["string", "integer"],
+                  "description": "Case/Create only. Shortcut for a link to a contact"
+                },
+                "commodityId": {
+                  "type": ["string", "integer"],
+                  "description": "Case/Create only. Shortcut for a link to a commodity"
+                },
+                "accountingTransactionId": {
+                  "type": ["string", "integer"],
+                  "description": "Case/Create only. Shortcut for a link to an accounting transaction"
+                },
+                "slaResponseBreached": {
+                  "type": ["boolean", "string"],
+                  "description": "Case/Update only. Response SLA breach flag"
+                },
+                "slaResolveBreached": {
+                  "type": ["boolean", "string"],
+                  "description": "Case/Update only. Resolve SLA breach flag"
+                },
+                "customValues": {
+                  "type": ["object", "string"],
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": ["organizationId", "case"],
+      "additionalProperties": true
+    },
+    "outputs": {
+      "type": "array",
+      "description": "Case/Create returns case and wasCreated (false when an open case with the same dedupKey was returned). Case/Update returns case.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "mapping": {
+            "type": "string"
+          }
+        },
+        "required": ["name", "mapping"]
+      }
+    }
+  },
+  "required": ["task", "inputs"],
+  "additionalProperties": true
+}
