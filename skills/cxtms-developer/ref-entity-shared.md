@@ -274,4 +274,4 @@ Encrypted key-value store for sensitive configuration (API keys, tokens, credent
 
 ## EntityKind enum
 
-Known entity-kind values include `Order`, `Contact`, `OrderEntity`, `AccountingTransaction`, `Calendar`, `CalendarEvent`, `CalendarAvailabilityBlock`, `Other`, and `AuditChangeEntry`. Use `AuditChangeEntry` for audit-history result rows/change-log entries rather than a primary business entity.
+Known entity-kind values include `Order`, `Contact`, `OrderEntity`, `AccountingTransaction`, `Job`, `Commodity`, `Case`, `Calendar`, `CalendarEvent`, `CalendarAvailabilityBlock`, `Other`, and `AuditChangeEntry`. Use `AuditChangeEntry` for audit-history result rows/change-log entries rather than a primary business entity.

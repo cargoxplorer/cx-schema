@@ -128,6 +128,7 @@ Used in module `entityKind` and Flow workflow `entity.name`:
 | `AccountingTransaction` | Invoice, Bill, CreditMemo |
 | `Commodity` | Commodity |
 | `Job` | Job |
+| `Case` | Case (case management: issues, exceptions, requests) |
 | `Calendar` | CalendarEntity |
 | `CalendarEvent` | CalendarEvent |
 | `Other` | Any custom entity |

@@ -92,6 +92,9 @@
       "$ref": "job.json"
     },
     {
+      "$ref": "case.json"
+    },
+    {
       "$ref": "log.json"
     },
     {

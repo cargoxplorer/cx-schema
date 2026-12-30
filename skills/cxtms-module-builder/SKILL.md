@@ -216,7 +216,7 @@ module:
 
 entities:
   - name: <EntityName>
-    entityKind: Order | Contact | OrderEntity | AccountingTransaction | Job | Commodity | Calendar | CalendarEvent | CalendarAvailabilityBlock | AuditChangeEntry | Other
+    entityKind: Order | Contact | OrderEntity | AccountingTransaction | Job | Commodity | Case | Calendar | CalendarEvent | CalendarAvailabilityBlock | AuditChangeEntry | Other
     extension: false                       # true if extending existing entity
     displayName: { en-US: "..." }
     fields:
@@ -693,7 +693,7 @@ npx cxtms app release -m "Add warehouse locations module" --org 42
    - Permission names: PascalCase with slashes. UI names are free-form (e.g., `WarehouseLocations/Read`, `System/Contacts/Update`); API names use the singular entity, `API/<Entity>[/<Subtype>]/<Action>` (e.g., `API/Contact/Store/Update`). See "API permissions"
 4. **Template expressions** use `{{ expression }}` syntax (double curly braces); prefer built-in functions (`isEqual`, `any`, `isNullOrEmpty`, `format`, …) over `eval`, and write non-trivial `eval` expressions as multiline block scalars (`>-`) — see Template expressions
 5. **Include filePath** property pointing to the YAML file location
-6. **Set proper entityKind** when defining entities (Order, Contact, OrderEntity, AccountingTransaction, Job, Commodity, Calendar, CalendarEvent, CalendarAvailabilityBlock, AuditChangeEntry, Other); it is required for `quickSearch`
+6. **Set proper entityKind** when defining entities (Order, Contact, OrderEntity, AccountingTransaction, Job, Commodity, Case, Calendar, CalendarEvent, CalendarAvailabilityBlock, AuditChangeEntry, Other); it is required for `quickSearch`
 7. **DataGrid options** requires ALL properties: query, rootEntityName, entityKeys, navigationType, enableDynamicGrid, enableViews, enableSearch, enablePagination, enableColumns, enableFilter, defaultView, onRowClick
 8. **Form component** requires `validationSchema` in props
 9. **Adaptive (mobile/tablet/desktop) design by default** — every form and layout must work on phones (`xs`), tablets (`sm`/`md`), and desktops (`lg+`):

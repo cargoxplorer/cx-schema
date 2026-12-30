@@ -300,6 +300,65 @@ Bulk imports contact addresses for one `organizationId` + `contactId` from file/
 | `Job/Assign` | Assign job to user/driver |
 | `Job/Unassign` | Unassign job |
 
+## Case
+
+Case management: one entity for questions, problems and exceptions. Statuses, queues and case types are defined per
+organization and are named in tasks, not referenced by id.
+
+| Task | Description |
+|------|-------------|
+| `Case/Create` | Open a case. With a `dedupKey` that an open case already has, no case is created: a `case.dedup_hit` action event is recorded and that case is returned |
+| `Case/Update` | Change a case: status (with optional status reasons), assignee, priority, queue, case type, SLA breach flags |
+
+```yaml
+- task: "Case/Create@1"
+  name: OpenCase
+  inputs:
+    organizationId: "{{ organizationId }}"
+    case:
+      title: "No scan for 6h: {{ entity.orderNumber }}"
+      caseType: "Exception"          # case type name (or caseTypeId)
+      priority: "Urgent"             # Low | Normal (default) | High | Urgent
+      queue: "Ops Exceptions"        # queue name (or caseQueueId); the queue's default assignee gets the case
+      dedupKey: "track:{{ entity.orderNumber }}:NO_SCAN"
+      orderId: "{{ entity.orderId }}"   # link shortcuts: orderId, contactId, commodityId, accountingTransactionId
+      eventPayload:                  # stored with the case.dedup_hit event when the case is already open
+        hoursWithoutScan: 6
+  outputs:
+    - name: case
+      mapping: "case"
+    - name: wasCreated               # false when the open case of the same dedupKey was returned
+      mapping: "wasCreated"
+
+- task: "Case/Update@1"
+  name: MarkBreached
+  inputs:
+    organizationId: "{{ organizationId }}"
+    caseId: "{{ Data.OpenCase.case.caseId }}"
+    case:
+      slaResolveBreached: true
+      priority: "Urgent"
+      status: "Waiting"              # status name (or caseStatusId); leaving a status clears its reasons
+      statusReasons:
+        - code: "WAIT_CARRIER"
+          notes: "Scanner outage at the hub"
+  outputs:
+    - name: case
+      mapping: "case"
+```
+
+Rules:
+- `Case/Create` without `status` opens the case in the first status of the Pending stage. The SLA policy is resolved
+  and `slaResponseDueAt` / `slaResolveDueAt` are stamped by the backend.
+- A case is open while its status stage is not `Completed`; `dedupKey` only matches open cases.
+- An unknown case type, queue, status or reason code, or a reason that does not belong to the target status, fails
+  the task with a message that names it. So does an input the task does not know.
+- A status change made by `Case/Update` and a note written by `Note/Create` do not count as the first response (`firstRespondedAt`).
+- `Case/Create` with a `dedupKey` works in a workflow with `enableTransaction: true`; the case then rolls back with the workflow.
+- `Case/Update`: null in `caseQueueId`, `caseTypeId`, `employeeId` or `description` clears the field. `statusReasons` replaces the applied reasons (an empty list removes them).
+- Entity triggers: `entityName: "Case"` with `Added`, `Modified` (Before / After) or `StatusReasonChanged` (After).
+  A status change carries the `statusReasons` variable.
+
 ## Charge
 
 | Task | Description |
