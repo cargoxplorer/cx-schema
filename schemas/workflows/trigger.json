@@ -84,6 +84,27 @@
       "then": {
         "required": ["entityName", "eventType"]
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "StatusReasonChanged"
+          }
+        },
+        "required": ["eventType"]
+      },
+      "then": {
+        "required": ["entityName", "position"],
+        "properties": {
+          "entityName": {
+            "enum": ["Order", "Commodity", "Job", "Case"]
+          },
+          "position": {
+            "const": "After"
+          }
+        }
+      }
     }
   ],
   "additionalProperties": true

@@ -353,7 +353,9 @@ Rules:
 - A case is open while its status stage is not `Completed`; `dedupKey` only matches open cases.
 - An unknown case type, queue, status or reason code, or a reason that does not belong to the target status, fails
   the task with a message that names it. So does an input the task does not know.
-- A status change made by `Case/Update` does not count as the first response (`firstRespondedAt`).
+- A status change made by `Case/Update` and a note written by `Note/Create` do not count as the first response (`firstRespondedAt`).
+- `Case/Create` with a `dedupKey` works in a workflow with `enableTransaction: true`; the case then rolls back with the workflow.
+- `Case/Update`: null in `caseQueueId`, `caseTypeId`, `employeeId` or `description` clears the field. `statusReasons` replaces the applied reasons (an empty list removes them).
 - Entity triggers: `entityName: "Case"` with `Added`, `Modified` (Before / After) or `StatusReasonChanged` (After).
   A status change carries the `statusReasons` variable.
 

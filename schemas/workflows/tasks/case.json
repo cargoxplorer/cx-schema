@@ -62,14 +62,16 @@
                   "description": "Case title (required by Case/Create)"
                 },
                 "description": {
-                  "type": "string"
+                  "type": ["string", "null"],
+                  "description": "Case/Update: null clears the description"
                 },
                 "caseType": {
                   "type": "string",
                   "description": "Case type name; an unknown name fails the task. Alternative: caseTypeId"
                 },
                 "caseTypeId": {
-                  "type": ["string", "integer"]
+                  "type": ["string", "integer", "null"],
+                  "description": "Case/Update: null removes the case type"
                 },
                 "priority": {
                   "type": "string",
@@ -80,7 +82,8 @@
                   "description": "Queue name; an unknown name fails the task. Alternative: caseQueueId"
                 },
                 "caseQueueId": {
-                  "type": ["string", "integer"]
+                  "type": ["string", "integer", "null"],
+                  "description": "Case/Update: null takes the case out of its queue"
                 },
                 "status": {
                   "type": "string",
@@ -90,7 +93,7 @@
                   "type": ["string", "integer"]
                 },
                 "statusReasons": {
-                  "description": "Reasons of the resulting status: reason codes or { code, notes } objects. A code that does not belong to the status fails the task.",
+                  "description": "Reasons of the resulting status. Each item is a reason code, a numeric reason id, or an object { code or statusReasonId, notes, customValues }. The list replaces the applied reasons; an empty list removes them. A reason that does not belong to the status fails the task.",
                   "oneOf": [
                     { "type": "string" },
                     {
@@ -98,12 +101,18 @@
                       "items": {
                         "oneOf": [
                           { "type": "string" },
+                          { "type": "integer", "description": "Status reason id" },
                           {
                             "type": "object",
                             "properties": {
                               "code": { "type": "string" },
                               "statusReasonId": { "type": ["string", "integer"] },
-                              "notes": { "type": "string" }
+                              "notes": { "type": ["string", "null"] },
+                              "customValues": {
+                                "type": "object",
+                                "description": "Custom values of the applied reason, merged into the stored ones",
+                                "additionalProperties": true
+                              }
                             },
                             "additionalProperties": true
                           }
